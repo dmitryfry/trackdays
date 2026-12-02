@@ -1,251 +1,379 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="dark">
   <head>
-    <title>TrackDays.ru - Amateur Motorsport</title>
+    <title>TrackDays.ru — Любительский автоспорт и трек-дни</title>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= favicon_link_tag '/favicon.ico' %>
     <%= favicon_link_tag '/favicon.png', rel: 'icon', type: 'image/png' %>
     <%= favicon_link_tag '/apple-touch-icon.png', rel: 'apple-touch-icon', type: 'image/png' %>
+    <script>
+      (function() {
+        const storedTheme = localStorage.getItem('trackdays-theme');
+        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (storedTheme === 'dark' || (!storedTheme && systemPrefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else if (storedTheme === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
     <%= stylesheet_link_tag "tailwind", "inter-font", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
-    <style>
-      /* Custom scrollbar for dark theme */
-      ::-webkit-scrollbar {
-        width: 8px;
-      }
-      ::-webkit-scrollbar-track {
-        background: #0f172a; 
-      }
-      ::-webkit-scrollbar-thumb {
-        background: #334155; 
-        border-radius: 4px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #475569; 
-      }
-    </style>
   </head>
 
-  <body class="bg-slate-950 text-slate-200 antialiased selection:bg-red-600 selection:text-white">
-    <div class="min-h-screen flex flex-col bg-slate-950 text-slate-200">
-      <!-- Navbar -->
-      <nav class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+  <body class="bg-slate-50 dark:bg-racing-slate-950 text-slate-900 dark:text-slate-100 antialiased selection:bg-racing-red selection:text-white min-h-screen flex flex-col transition-colors duration-200">
+    <div class="min-h-screen flex flex-col">
+      <!-- Cockpit Floating Nav Header -->
+      <header class="sticky top-0 z-40 bg-white/90 dark:bg-racing-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-between h-16">
-            <div class="flex items-center">
-              <%= link_to root_path, class: "flex items-center gap-2 group" do %>
-                <div class="w-8 h-8 bg-gradient-to-br from-red-600 to-red-800 rounded flex items-center justify-center transform group-hover:skew-x-[-10deg] transition-transform">
-                  <span class="font-bold text-white italic">T</span>
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-6">
+              <%= link_to root_path, class: "flex items-center gap-2.5 group" do %>
+                <div class="w-9 h-9 bg-gradient-to-br from-racing-red to-racing-red-dark rounded-lg flex items-center justify-center transform group-hover:-skew-x-12 transition-transform shadow-md shadow-red-600/20">
+                  <span class="font-black text-white italic text-lg leading-none">T</span>
                 </div>
-                <span class="font-bold text-xl tracking-tight text-white group-hover:text-red-500 transition-colors">
-                  TrackDays<span class="text-red-600">.ru</span>
-                </span>
+                <div class="flex flex-col">
+                  <span class="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white group-hover:text-racing-red transition-colors leading-none">
+                    TrackDays<span class="text-racing-red">.ru</span>
+                  </span>
+                  <span class="text-[10px] uppercase font-mono tracking-widest text-slate-400 dark:text-slate-500 mt-0.5">Motorsport Hub</span>
+                </div>
               <% end %>
-            </div>
-            
-            <!-- Desktop Menu -->
-            <div class="hidden md:block">
-              <div class="ml-10 flex items-baseline space-x-3">
-                <%= link_to root_path, class: "flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors #{request.path == root_path ? 'bg-red-600/10 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-                  Главная
-                <% end %>
-                <%= link_to calendar_path, class: "flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors #{request.path == calendar_path ? 'bg-red-600/10 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+
+              <!-- Desktop Grouped Navigation Links -->
+              <nav class="hidden lg:flex items-center space-x-1">
+                <!-- Direct Core Links -->
+                <%= link_to calendar_path, class: "px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors #{request.path == calendar_path ? 'text-racing-red bg-red-50 dark:bg-red-950/40' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'}" do %>
                   Календарь
                 <% end %>
-                <%= link_to timing_path, class: "flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors #{request.path.start_with?('/timing') ? 'bg-red-600/10 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+
+                <%= link_to timing_path, class: "px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 #{request.path.start_with?('/timing') ? 'text-racing-red bg-red-50 dark:bg-red-950/40' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'}" do %>
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                   Live Timing
                 <% end %>
-                <%= link_to championships_path, class: "flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors #{request.path.start_with?('/championships') ? 'bg-red-600/10 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-                  Чемпионаты
-                <% end %>
-                <%= link_to pilots_path, class: "flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors #{request.path.start_with?('/pilots') ? 'bg-red-600/10 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                  Пилоты
-                <% end %>
-                <%= link_to garage_path, class: "flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors #{request.path.start_with?('/garage') ? 'bg-red-600/10 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8C1.4 11.2 1 12 1 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
-                  Гараж
-                <% end %>
-                <%= link_to market_path, class: "flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors #{request.path.start_with?('/market') ? 'bg-red-600/10 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+
+                <%= link_to market_path, class: "px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors #{request.path.start_with?('/market') ? 'text-racing-red bg-red-50 dark:bg-red-950/40' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'}" do %>
                   Маркетплейс
                 <% end %>
-                <%= link_to sim_servers_path, class: "flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors #{request.path.start_with?('/virtual') ? 'bg-red-600/10 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                  Симрейсинг
+
+                <%= link_to garage_path, class: "px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors #{request.path.start_with?('/garage') ? 'text-racing-red bg-red-50 dark:bg-red-950/40' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'}" do %>
+                  Гараж
                 <% end %>
-                <%= link_to booking_path, class: "flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors #{request.path.start_with?('/booking') ? 'bg-red-600/10 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                  Клуб
-                <% end %>
-                <%= link_to power_path, class: "flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors #{request.path.start_with?('/power') ? 'bg-red-600/10 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                  GPSDyno
-                <% end %>
-                <%= link_to tracks_path, class: "flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors #{request.path == tracks_path ? 'bg-red-600/10 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+
+                <%= link_to tracks_path, class: "px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors #{request.path == tracks_path ? 'text-racing-red bg-red-50 dark:bg-red-950/40' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'}" do %>
                   Автодромы
                 <% end %>
-                <%= link_to results_path, class: "flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors #{request.path == results_path ? 'bg-red-600/10 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-                  Результаты
+
+                <!-- Racing & Series Dropdown -->
+                <div class="relative group">
+                  <button type="button" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors">
+                    <span>Спорт</span>
+                    <svg class="w-4 h-4 text-slate-400 group-hover:rotate-180 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                  </button>
+                  <div class="absolute left-0 mt-1 w-52 py-2 bg-white dark:bg-racing-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 opacity-0 translate-y-1 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-200 z-50">
+                    <%= link_to championships_path, class: "flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-racing-red" do %>
+                      <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                      Чемпионаты
+                    <% end %>
+                    <%= link_to pilots_path, class: "flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-racing-red" do %>
+                      <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      Пилоты & Команды
+                    <% end %>
+                    <%= link_to results_path, class: "flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-racing-red" do %>
+                      <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                      База времен кругов
+                    <% end %>
+                    <%= link_to power_path, class: "flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-racing-red" do %>
+                      <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                      GPSDyno Мощность
+                    <% end %>
+                  </div>
+                </div>
+
+                <!-- Sim & Community Dropdown -->
+                <div class="relative group">
+                  <button type="button" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors">
+                    <span>Клуб & Инфо</span>
+                    <svg class="w-4 h-4 text-slate-400 group-hover:rotate-180 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                  </button>
+                  <div class="absolute left-0 mt-1 w-52 py-2 bg-white dark:bg-racing-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 opacity-0 translate-y-1 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-200 z-50">
+                    <%= link_to sim_servers_path, class: "flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-racing-red" do %>
+                      <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg>
+                      Симрейсинг AC
+                    <% end %>
+                    <%= link_to booking_path, class: "flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-racing-red" do %>
+                      <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/></svg>
+                      Сим-клуб бронь
+                    <% end %>
+                    <%= link_to blogs_path, class: "flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-racing-red" do %>
+                      <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                      Блоги пилотов
+                    <% end %>
+                    <%= link_to news_path, class: "flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-racing-red" do %>
+                      <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10"/></svg>
+                      Медиа & Видео
+                    <% end %>
+                    <%= link_to wiki_path, class: "flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-racing-red" do %>
+                      <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/></svg>
+                      AI Гоночный инженер
+                    <% end %>
+                  </div>
+                </div>
+              </nav>
+            </div>
+
+            <!-- Header Actions: Theme Switcher, Search, Auth -->
+            <div class="flex items-center space-x-2 sm:space-x-3">
+              <!-- Omnisearch Trigger -->
+              <button type="button" id="omnisearch-open-btn" class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-500 dark:text-slate-400 text-xs transition-colors">
+                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span class="hidden sm:inline">Поиск</span>
+                <kbd class="hidden md:inline px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded text-slate-500 dark:text-slate-300">⌘K</kbd>
+              </button>
+
+              <!-- Theme Toggle Button -->
+              <button type="button" id="theme-toggle-btn" class="p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 transition-colors" title="Сменить тему">
+                <!-- Sun Icon (for dark theme -> click to switch to light) -->
+                <svg id="theme-sun-icon" class="w-4 h-4 hidden dark:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                <!-- Moon Icon (for light theme -> click to switch to dark) -->
+                <svg id="theme-moon-icon" class="w-4 h-4 block dark:hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              </button>
+
+              <!-- Auth Status -->
+              <% if logged_in? %>
+                <div class="flex items-center space-x-1.5 sm:space-x-2">
+                  <%= link_to profile_path, class: "flex items-center gap-2 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg text-sm font-medium text-slate-800 dark:text-slate-200 transition-colors" do %>
+                    <div class="w-6 h-6 rounded-full bg-racing-red flex items-center justify-center text-xs font-bold text-white uppercase">
+                      <%= current_user.name.first %>
+                    </div>
+                    <span class="hidden sm:inline"><%= current_user.name.split.first %></span>
+                  <% end %>
+                  <%= button_to logout_path, method: :delete, class: "text-slate-400 hover:text-racing-red p-1.5 transition-colors", title: "Выйти" do %>
+                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                  <% end %>
+                </div>
+              <% else %>
+                <div class="flex items-center space-x-1 sm:space-x-2">
+                  <%= link_to "Войти", login_path, class: "px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors" %>
+                  <%= link_to "Регистрация", register_path, class: "px-3 py-1.5 bg-racing-red hover:bg-racing-red-dark text-white text-xs font-bold rounded-lg transition-colors shadow-sm" %>
+                </div>
+              <% end %>
+
+              <!-- Mobile Menu Toggle Button (lg:hidden) -->
+              <div class="flex lg:hidden">
+                <button id="mobile-menu-button" class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none" aria-label="Меню">
+                  <svg id="menu-icon" class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                  <svg id="close-icon" class="w-6 h-6 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Drawer Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white dark:bg-racing-slate-900 border-b border-slate-200 dark:border-slate-800 max-h-[80vh] overflow-y-auto">
+          <div class="p-4 space-y-4">
+            <!-- Fast Mobile Section Groups -->
+            <div>
+              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Основное</div>
+              <div class="grid grid-cols-2 gap-2">
+                <%= link_to calendar_path, class: "flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 #{request.path == calendar_path ? 'bg-red-50 dark:bg-red-950/40 text-racing-red' : 'bg-slate-50 dark:bg-slate-800/40 text-slate-800 dark:text-slate-200'}" do %>
+                  <svg class="w-4 h-4 text-racing-red" fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+                  <span class="text-sm font-semibold">Календарь</span>
                 <% end %>
-                <%= link_to blogs_path, class: "flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors #{request.path.start_with?('/blogs') ? 'bg-red-600/10 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-                  Блоги
+                <%= link_to timing_path, class: "flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 #{request.path.start_with?('/timing') ? 'bg-red-50 dark:bg-red-950/40 text-racing-red' : 'bg-slate-50 dark:bg-slate-800/40 text-slate-800 dark:text-slate-200'}" do %>
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span class="text-sm font-semibold">Live Timing</span>
                 <% end %>
-                <%= link_to news_path, class: "flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors #{request.path == news_path ? 'bg-red-600/10 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1m2 13a2 2 0 0 1-2-2V7m2 13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
-                  Медиа
+                <%= link_to market_path, class: "flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 #{request.path.start_with?('/market') ? 'bg-red-50 dark:bg-red-950/40 text-racing-red' : 'bg-slate-50 dark:bg-slate-800/40 text-slate-800 dark:text-slate-200'}" do %>
+                  <svg class="w-4 h-4 text-racing-red" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/></svg>
+                  <span class="text-sm font-semibold">Маркет</span>
                 <% end %>
-                <%= link_to wiki_path, class: "flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors #{request.path == wiki_path ? 'bg-red-600/10 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.5h-2v-2h2zm0-4.5h-2V7h2z"/></svg>
-                  AI Тренер
+                <%= link_to garage_path, class: "flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 #{request.path.start_with?('/garage') ? 'bg-red-50 dark:bg-red-950/40 text-racing-red' : 'bg-slate-50 dark:bg-slate-800/40 text-slate-800 dark:text-slate-200'}" do %>
+                  <svg class="w-4 h-4 text-racing-red" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg>
+                  <span class="text-sm font-semibold">Гараж</span>
                 <% end %>
               </div>
             </div>
 
-            <!-- Header Actions: Search button & Auth -->
-            <div class="hidden md:flex items-center space-x-3">
-              <button type="button" id="omnisearch-open-btn" class="flex items-center gap-2 px-3 py-1.5 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 rounded-lg text-slate-400 text-xs transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <span>Поиск</span>
-                <kbd class="px-1.5 py-0.5 text-[10px] bg-slate-900 border border-slate-700 rounded text-slate-300">⌘K</kbd>
-              </button>
-
-              <% if logged_in? %>
-                <div class="flex items-center space-x-2">
-                  <%= link_to profile_path, class: "flex items-center gap-2 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-sm text-slate-200 transition-colors" do %>
-                    <div class="w-6 h-6 rounded-full bg-red-600 flex items-center justify-center text-xs font-bold text-white">
-                      <%= current_user.name.first.upcase %>
-                    </div>
-                    <span><%= current_user.name.split.first %></span>
-                  <% end %>
-                  <%= button_to logout_path, method: :delete, class: "text-slate-400 hover:text-red-400 p-1.5 transition-colors", title: "Выйти" do %>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                  <% end %>
-                </div>
-              <% else %>
-                <div class="flex items-center space-x-2">
-                  <%= link_to "Войти", login_path, class: "px-3 py-1.5 text-xs text-slate-300 hover:text-white transition-colors" %>
-                  <%= link_to "Регистрация", register_path, class: "px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-medium rounded-lg transition-colors" %>
-                </div>
-              <% end %>
+            <div>
+              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Соревнования & Автодромы</div>
+              <div class="space-y-1">
+                <%= link_to tracks_path, class: "flex items-center justify-between p-2 rounded-lg text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" do %>
+                  <span>Автодромы России</span>
+                  <span class="text-xs font-mono text-slate-400">12 треков</span>
+                <% end %>
+                <%= link_to championships_path, class: "flex items-center justify-between p-2 rounded-lg text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" do %>
+                  <span>Чемпионаты и серии</span>
+                  <span class="text-xs font-mono text-slate-400">MaxPowerCars / RHHCC</span>
+                <% end %>
+                <%= link_to pilots_path, class: "flex items-center justify-between p-2 rounded-lg text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" do %>
+                  <span>Пилоты и команды</span>
+                  <span class="text-xs font-mono text-slate-400">Рейтинг</span>
+                <% end %>
+                <%= link_to results_path, class: "flex items-center justify-between p-2 rounded-lg text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" do %>
+                  <span>Результаты заездов</span>
+                  <span class="text-xs font-mono text-slate-400">Рекорды круга</span>
+                <% end %>
+                <%= link_to power_path, class: "flex items-center justify-between p-2 rounded-lg text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" do %>
+                  <span>GPSDyno Графики мощности</span>
+                  <span class="text-xs font-mono text-slate-400">Телеметрия</span>
+                <% end %>
+              </div>
             </div>
 
-            <!-- Mobile menu button -->
-            <div class="md:hidden">
-              <button id="mobile-menu-button" class="inline-flex items-center justify-center p-2 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 focus:outline-none">
-                <svg id="menu-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                <svg id="close-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-              </button>
+            <div>
+              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Симрейсинг & Инженерия</div>
+              <div class="space-y-1">
+                <%= link_to sim_servers_path, class: "flex items-center justify-between p-2 rounded-lg text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" do %>
+                  <span>Серверы Assetto Corsa</span>
+                  <span class="text-xs font-mono text-emerald-500">Online</span>
+                <% end %>
+                <%= link_to booking_path, class: "flex items-center justify-between p-2 rounded-lg text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" do %>
+                  <span>Бронирование симуляторов</span>
+                  <span class="text-xs font-mono text-slate-400">Клуб</span>
+                <% end %>
+                <%= link_to wiki_path, class: "flex items-center justify-between p-2 rounded-lg text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" do %>
+                  <span>AI Гоночный Инженер</span>
+                  <span class="text-xs font-mono text-racing-yellow-amber font-semibold">Gemini AI</span>
+                <% end %>
+                <%= link_to blogs_path, class: "flex items-center justify-between p-2 rounded-lg text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" do %>
+                  <span>Блоги сообщества</span>
+                  <span class="text-xs font-mono text-slate-400">Статьи</span>
+                <% end %>
+                <%= link_to news_path, class: "flex items-center justify-between p-2 rounded-lg text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" do %>
+                  <span>Медиа и видеохроника</span>
+                  <span class="text-xs font-mono text-slate-400">Видео</span>
+                <% end %>
+              </div>
             </div>
           </div>
         </div>
+      </header>
 
-        <!-- Mobile Menu -->
-        <div id="mobile-menu" class="hidden md:hidden bg-slate-900 border-b border-slate-800">
-          <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-            <%= link_to root_path, class: "flex items-center gap-3 px-3 py-3 rounded-md text-base font-medium #{request.path == root_path ? 'bg-red-900/20 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-              Главная
-            <% end %>
-            <%= link_to calendar_path, class: "flex items-center gap-3 px-3 py-3 rounded-md text-base font-medium #{request.path == calendar_path ? 'bg-red-900/20 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              Календарь
-            <% end %>
-            <%= link_to timing_path, class: "flex items-center gap-3 px-3 py-3 rounded-md text-base font-medium #{request.path.start_with?('/timing') ? 'bg-red-900/20 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              Live Timing
-            <% end %>
-            <%= link_to championships_path, class: "flex items-center gap-3 px-3 py-3 rounded-md text-base font-medium #{request.path.start_with?('/championships') ? 'bg-red-900/20 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-              Чемпионаты
-            <% end %>
-            <%= link_to pilots_path, class: "flex items-center gap-3 px-3 py-3 rounded-md text-base font-medium #{request.path.start_with?('/pilots') ? 'bg-red-900/20 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              Пилоты
-            <% end %>
-            <%= link_to market_path, class: "flex items-center gap-3 px-3 py-3 rounded-md text-base font-medium #{request.path.start_with?('/market') ? 'bg-red-900/20 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-              Маркетплейс
-            <% end %>
-            <%= link_to sim_servers_path, class: "flex items-center gap-3 px-3 py-3 rounded-md text-base font-medium #{request.path.start_with?('/virtual') ? 'bg-red-900/20 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-              Симрейсинг
-            <% end %>
-            <%= link_to booking_path, class: "flex items-center gap-3 px-3 py-3 rounded-md text-base font-medium #{request.path.start_with?('/booking') ? 'bg-red-900/20 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              Бронирование клуба
-            <% end %>
-            <%= link_to power_path, class: "flex items-center gap-3 px-3 py-3 rounded-md text-base font-medium #{request.path.start_with?('/power') ? 'bg-red-900/20 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-              GPSDyno
-            <% end %>
-            <%= link_to tracks_path, class: "flex items-center gap-3 px-3 py-3 rounded-md text-base font-medium #{request.path == tracks_path ? 'bg-red-900/20 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              Автодромы
-            <% end %>
-            <%= link_to results_path, class: "flex items-center gap-3 px-3 py-3 rounded-md text-base font-medium #{request.path == results_path ? 'bg-red-900/20 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-              Результаты
-            <% end %>
-            <%= link_to wiki_path, class: "flex items-center gap-3 px-3 py-3 rounded-md text-base font-medium #{request.path == wiki_path ? 'bg-red-900/20 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-              AI Тренер
-            <% end %>
-            <%= link_to admin_path, class: "flex items-center gap-3 px-3 py-3 rounded-md text-base font-medium #{request.path == admin_path ? 'bg-red-900/20 text-red-500' : 'text-slate-300 hover:text-white hover:bg-slate-800'}" do %>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              Админка
-            <% end %>
-          </div>
-        </div>
-      </nav>
-
-      <!-- Main Content -->
-      <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Main Content Container with bottom padding for mobile bar -->
+      <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-20 md:pb-8">
         <%= yield %>
       </main>
 
-      <!-- Footer -->
-      <footer class="bg-slate-900 border-t border-slate-800 py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div class="text-slate-500 text-sm">
-            © 2024 TrackDays.ru. Любительский автоспорт.
+      <!-- Motorsport Footer -->
+      <footer class="bg-white dark:bg-racing-slate-900 border-t border-slate-200 dark:border-slate-800 py-10 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+            <div class="md:col-span-2 space-y-3">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 bg-racing-red rounded flex items-center justify-center">
+                  <span class="font-black text-white italic text-sm">T</span>
+                </div>
+                <span class="font-extrabold text-lg text-slate-900 dark:text-white">TrackDays<span class="text-racing-red">.ru</span></span>
+              </div>
+              <p class="text-slate-500 dark:text-slate-400 text-sm max-w-md leading-relaxed">
+                Единая цифровая платформа любительского автоспорта: трек-дни, чемпионат RHHCC/MPC, аренда гоночной техники, анализ телеметрии и виртуальные тренировки.
+              </p>
+            </div>
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3">Навигация</div>
+              <ul class="space-y-2 text-sm">
+                <li><%= link_to "Календарь трек-дней", calendar_path, class: "text-slate-600 dark:text-slate-400 hover:text-racing-red transition-colors" %></li>
+                <li><%= link_to "Live тайминг", timing_path, class: "text-slate-600 dark:text-slate-400 hover:text-racing-red transition-colors" %></li>
+                <li><%= link_to "Гоночный маркетплейс", market_path, class: "text-slate-600 dark:text-slate-400 hover:text-racing-red transition-colors" %></li>
+                <li><%= link_to "Гаражи и телеметрия", garage_path, class: "text-slate-600 dark:text-slate-400 hover:text-racing-red transition-colors" %></li>
+              </ul>
+            </div>
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3">Сообщество</div>
+              <ul class="space-y-2 text-sm">
+                <li><%= link_to "Блоги пилотов", blogs_path, class: "text-slate-600 dark:text-slate-400 hover:text-racing-red transition-colors" %></li>
+                <li><%= link_to "AI Инженер по настройкам", wiki_path, class: "text-slate-600 dark:text-slate-400 hover:text-racing-red transition-colors" %></li>
+                <li><%= link_to "Серверы симрейсинга", sim_servers_path, class: "text-slate-600 dark:text-slate-400 hover:text-racing-red transition-colors" %></li>
+                <li><%= link_to "Бронирование симуляторов", booking_path, class: "text-slate-600 dark:text-slate-400 hover:text-racing-red transition-colors" %></li>
+              </ul>
+            </div>
           </div>
-          <div class="flex gap-6">
-            <a href="#" class="text-slate-400 hover:text-white text-sm">Правила</a>
-            <a href="#" class="text-slate-400 hover:text-white text-sm">Контакты</a>
-            <a href="#" class="text-slate-400 hover:text-white text-sm">Сотрудничество</a>
+          <div class="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-400 dark:text-slate-500 font-mono">
+            <div>© 2026 TrackDays.ru — All lap records verified.</div>
+            <div class="flex gap-4">
+              <a href="#" class="hover:underline">Регламент</a>
+              <a href="#" class="hover:underline">Безопасность</a>
+              <a href="#" class="hover:underline">Контакты</a>
+            </div>
           </div>
         </div>
       </footer>
-    </div>
 
-    <!-- Global Omnisearch Cmd+K Modal -->
-    <div id="omnisearch-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-start justify-center pt-20 px-4">
-      <div class="bg-slate-900 border border-slate-700 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col">
-        <div class="flex items-center px-4 py-3 border-b border-slate-800 bg-slate-950/50">
-          <svg class="text-slate-400 mr-3" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="omnisearch-input" placeholder="Поиск по автодромам, событиям, пилотам, блогам, машинам..." class="w-full bg-transparent border-0 text-white placeholder-slate-400 focus:outline-none text-base" autocomplete="off" />
-          <button id="omnisearch-close-btn" class="text-slate-400 hover:text-white text-xs px-2 py-1 rounded bg-slate-800 border border-slate-700">ESC</button>
-        </div>
-        <div id="omnisearch-results" class="max-h-96 overflow-y-auto p-4 space-y-2 text-sm">
-          <div class="text-center text-slate-500 py-8">Начните вводить для поиска по всей платформе...</div>
+      <!-- Mobile Cockpit Quick Nav Bar (Visible only on small screens) -->
+      <div class="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-white/95 dark:bg-racing-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-4 py-2 transition-colors">
+        <div class="flex items-center justify-around">
+          <%= link_to root_path, class: "flex flex-col items-center gap-1 p-1 #{request.path == root_path ? 'text-racing-red' : 'text-slate-500 dark:text-slate-400'}" do %>
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span class="text-[10px] font-medium leading-none">Главная</span>
+          <% end %>
+
+          <%= link_to calendar_path, class: "flex flex-col items-center gap-1 p-1 #{request.path == calendar_path ? 'text-racing-red' : 'text-slate-500 dark:text-slate-400'}" do %>
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+            <span class="text-[10px] font-medium leading-none">Календарь</span>
+          <% end %>
+
+          <%= link_to timing_path, class: "flex flex-col items-center gap-1 p-1 #{request.path.start_with?('/timing') ? 'text-racing-red' : 'text-slate-500 dark:text-slate-400'}" do %>
+            <div class="relative">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500"></span>
+            </div>
+            <span class="text-[10px] font-medium leading-none">Тайминг</span>
+          <% end %>
+
+          <%= link_to market_path, class: "flex flex-col items-center gap-1 p-1 #{request.path.start_with?('/market') ? 'text-racing-red' : 'text-slate-500 dark:text-slate-400'}" do %>
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            <span class="text-[10px] font-medium leading-none">Маркет</span>
+          <% end %>
+
+          <%= link_to garage_path, class: "flex flex-col items-center gap-1 p-1 #{request.path.start_with?('/garage') ? 'text-racing-red' : 'text-slate-500 dark:text-slate-400'}" do %>
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg>
+            <span class="text-[10px] font-medium leading-none">Гараж</span>
+          <% end %>
         </div>
       </div>
     </div>
 
+    <!-- Global Omnisearch Cmd+K Modal -->
+    <div id="omnisearch-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-start justify-center pt-16 sm:pt-20 px-4">
+      <div class="bg-white dark:bg-racing-slate-900 border border-slate-200 dark:border-slate-700 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all">
+        <div class="flex items-center px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-racing-slate-950/70">
+          <svg class="text-slate-400 mr-3" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="omnisearch-input" placeholder="Поиск по автодромам, событиям, пилотам, блогам, машинам..." class="w-full bg-transparent border-0 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none text-base" autocomplete="off" />
+          <button id="omnisearch-close-btn" class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono">ESC</button>
+        </div>
+        <div id="omnisearch-results" class="max-h-96 overflow-y-auto p-4 space-y-2 text-sm">
+          <div class="text-center text-slate-400 py-8">Начните вводить для поиска по всей платформе...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Theme & Mobile Interactive Scripts -->
     <script>
-      // Mobile menu & Omnisearch toggle
       document.addEventListener('DOMContentLoaded', function() {
+        // Theme Toggle Handler
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+        if (themeToggleBtn) {
+          themeToggleBtn.addEventListener('click', function() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) {
+              html.classList.remove('dark');
+              localStorage.setItem('trackdays-theme', 'light');
+            } else {
+              html.classList.add('dark');
+              localStorage.setItem('trackdays-theme', 'dark');
+            }
+          });
+        }
+
+        // Mobile Menu Drawer Handler
         const menuButton = document.getElementById('mobile-menu-button');
         const mobileMenu = document.getElementById('mobile-menu');
         const menuIcon = document.getElementById('menu-icon');
@@ -254,12 +382,14 @@
         if (menuButton && mobileMenu) {
           menuButton.addEventListener('click', function() {
             mobileMenu.classList.toggle('hidden');
-            menuIcon.classList.toggle('hidden');
-            closeIcon.classList.toggle('hidden');
+            if (menuIcon && closeIcon) {
+              menuIcon.classList.toggle('hidden');
+              closeIcon.classList.toggle('hidden');
+            }
           });
         }
 
-        // Cmd+K search modal
+        // Cmd+K Omnisearch Modal Handler
         const searchModal = document.getElementById('omnisearch-modal');
         const searchInput = document.getElementById('omnisearch-input');
         const searchResults = document.getElementById('omnisearch-results');
@@ -269,14 +399,16 @@
         function openSearch() {
           if (!searchModal) return;
           searchModal.classList.remove('hidden');
-          searchInput.focus();
+          if (searchInput) searchInput.focus();
         }
 
         function closeSearch() {
           if (!searchModal) return;
           searchModal.classList.add('hidden');
-          searchInput.value = '';
-          searchResults.innerHTML = '<div class="text-center text-slate-500 py-8">Начните вводить для поиска по всей платформе...</div>';
+          if (searchInput) searchInput.value = '';
+          if (searchResults) {
+            searchResults.innerHTML = '<div class="text-center text-slate-400 py-8">Начните вводить для поиска по всей платформе...</div>';
+          }
         }
 
         if (openBtn) openBtn.addEventListener('click', openSearch);
@@ -303,12 +435,12 @@
         }
 
         let debounceTimer;
-        if (searchInput) {
+        if (searchInput && searchResults) {
           searchInput.addEventListener('input', function() {
             clearTimeout(debounceTimer);
             const query = searchInput.value.trim();
             if (query.length < 2) {
-              searchResults.innerHTML = '<div class="text-center text-slate-500 py-8">Введите минимум 2 символа...</div>';
+              searchResults.innerHTML = '<div class="text-center text-slate-400 py-8">Введите минимум 2 символа...</div>';
               return;
             }
 
@@ -320,18 +452,18 @@
               .then(res => res.json())
               .then(data => {
                 if (data.results.length === 0) {
-                  searchResults.innerHTML = '<div class="text-center text-slate-500 py-8">Ничего не найдено</div>';
+                  searchResults.innerHTML = '<div class="text-center text-slate-400 py-8">Ничего не найдено</div>';
                   return;
                 }
                 let html = '<div class="space-y-1">';
                 data.results.forEach(item => {
                   html += `
-                    <a href="${item.url}" class="flex items-center justify-between p-2.5 rounded-lg hover:bg-slate-800/80 transition-colors group">
+                    <a href="${item.url}" class="flex items-center justify-between p-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
                       <div>
-                        <div class="font-medium text-white group-hover:text-red-400">${item.title}</div>
-                        <div class="text-xs text-slate-400">${item.subtitle || ''}</div>
+                        <div class="font-medium text-slate-900 dark:text-white group-hover:text-racing-red">${item.title}</div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400">${item.subtitle || ''}</div>
                       </div>
-                      <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">${item.type}</span>
+                      <span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 font-mono uppercase">${item.type}</span>
                     </a>
                   `;
                 });
@@ -339,7 +471,7 @@
                 searchResults.innerHTML = html;
               })
               .catch(() => {
-                searchResults.innerHTML = '<div class="text-center text-red-400 py-4">Ошибка поиска</div>';
+                searchResults.innerHTML = '<div class="text-center text-red-500 py-4">Ошибка поиска</div>';
               });
             }, 250);
           });

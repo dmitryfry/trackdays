@@ -13,7 +13,9 @@ class SimracingControllerTest < ActionDispatch::IntegrationTest
       track_name: "moscow_raceway",
       capacity: 24,
       online_drivers: 4,
-      status: "online"
+      status: "online",
+      password: "secret-trackday-42",
+      cm_join_link: "acmanager://race/online/join?ip=127.0.0.1&httpPort=8081&password=secret-trackday-42"
     )
     @mod = SimMod.create!(
       title: "Moscow Raceway Laser Scan",
@@ -27,6 +29,29 @@ class SimracingControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: /Симрейсинг Хаб: Серверы/
     assert_select "h3", text: @server.name
+  end
+
+  test "guest does not see server password in HTML" do
+    get sim_servers_url
+    assert_response :success
+    assert_not response.body.include?("secret-trackday-42"), "пароль утёк в HTML-ответ гостю"
+    assert_select "span", text: /Пароль — в клубе/
+  end
+
+  test "guest is offered login instead of join link for passworded server" do
+    get sim_servers_url
+    assert_response :success
+    assert_not response.body.include?("password="), "join_url с паролем утёк в HTML-ответ гостю"
+    assert_select "a[href=?]", login_path, minimum: 1
+  end
+
+  test "logged-in user sees server password" do
+    user = User.create!(name: "Тестовый Пилот", email: "sim-server-test@example.com", password: "password123", role: "pilot")
+    post login_url, params: { email: user.email, password: "password123" }
+    get sim_servers_url
+    assert_response :success
+    assert_select "span", text: /Пароль: secret-trackday-42/
+    assert_select "a[href=?]", login_path, count: 0
   end
 
   test "should get leaderboard page" do
