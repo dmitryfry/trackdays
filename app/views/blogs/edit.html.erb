@@ -1,0 +1,48 @@
+<div class="max-w-3xl mx-auto">
+  <h1 class="text-2xl font-bold text-white mb-1">Редактирование статьи</h1>
+  <p class="text-slate-400 text-xs mb-8"><%= @article.title %></p>
+
+  <% if @article.errors.any? %>
+    <div class="p-4 mb-6 bg-rose-950/80 border border-rose-800 text-rose-200 rounded-xl text-xs space-y-1">
+      <div class="font-bold">Ошибки заполнения формы:</div>
+      <ul class="list-disc pl-4">
+        <% @article.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form_with model: @article, url: blog_post_update_path(@article.slug), method: :patch, local: true, class: "space-y-5" do |f| %>
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1.5">Заголовок статьи</label>
+      <%= f.text_field :title, class: "w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500", required: true %>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Категория</label>
+        <%= f.select :category, [["Отчет с гонки / трек-дня", "report"], ["Гайд и тюнинг", "guide"], ["Настройка подвески и сход-развал", "setup"], ["Новости автоспорта", "news"], ["Обзор техники", "review"]], {}, class: "w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500" %>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Ссылка на обложку (URL)</label>
+        <%= f.text_field :cover_image_url, class: "w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500" %>
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1.5">Краткое описание (лид статьи)</label>
+      <%= f.text_area :summary, rows: 2, class: "w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500" %>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1.5">Текст публикации</label>
+      <%= f.text_area :content, rows: 12, class: "w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500 font-mono text-xs leading-relaxed", required: true %>
+    </div>
+
+    <div class="pt-4 border-t border-slate-800 flex justify-end gap-3">
+      <%= link_to "Отмена", blog_post_path(@article.slug), class: "px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition-colors" %>
+      <%= f.submit "Сохранить изменения", class: "px-6 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-lg" %>
+    </div>
+  <% end %>
+</div>
