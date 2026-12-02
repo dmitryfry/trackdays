@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_02_104000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_02_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -170,6 +170,9 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_02_104000) do
     t.string "source_file_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "is_demo", default: false, null: false
+    t.bigint "garage_car_id"
+    t.index ["garage_car_id"], name: "index_gps_dyno_runs_on_garage_car_id"
     t.index ["pilot_id"], name: "index_gps_dyno_runs_on_pilot_id"
   end
 
@@ -444,6 +447,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_02_104000) do
   add_foreign_key "event_registrations", "users"
   add_foreign_key "events", "tracks"
   add_foreign_key "garage_cars", "pilots"
+  add_foreign_key "gps_dyno_runs", "garage_cars"
   add_foreign_key "gps_dyno_runs", "pilots"
   add_foreign_key "lap_results", "events"
   add_foreign_key "lap_results", "pilots"

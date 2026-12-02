@@ -6,9 +6,17 @@
         <div class="flex items-center gap-2">
           <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300">GPS Замер</span>
           <span class="text-xs font-semibold px-2 py-0.5 rounded bg-red-600/20 text-red-400"><%= @run.standard %></span>
+          <% if @run.demo? %>
+            <span class="text-xs font-bold px-2 py-0.5 rounded uppercase bg-amber-500/20 text-amber-400 border border-amber-500/40">ДЕМО — симулированный разгон</span>
+          <% end %>
         </div>
         <h1 class="text-2xl font-bold text-white mt-2"><%= @run.title %></h1>
-        <div class="text-slate-400 text-sm mt-0.5"><%= @run.car_model %> • Владелец: <%= @run.pilot&.name || "Анонимный пилот" %></div>
+        <div class="text-slate-400 text-sm mt-0.5">
+          <%= @run.car_model %> • Владелец: <%= @run.pilot&.name || "Анонимный пилот" %>
+          <% if @run.garage_car.present? %>
+            • <%= link_to "Машина из гаража: #{@run.garage_car.display_name}", garage_car_path(@run.garage_car), class: "text-cyan-400 hover:underline" %>
+          <% end %>
+        </div>
       </div>
 
       <div class="flex gap-4">

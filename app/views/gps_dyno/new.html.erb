@@ -25,7 +25,20 @@
     <div>
       <label class="block text-sm font-medium text-slate-300 mb-1">Файл лога Dragy / RaceChrono (.csv) <span class="text-slate-500">(опционально)</span></label>
       <input type="file" name="log_file" accept=".csv,.txt" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-slate-400 text-sm file:mr-4 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-red-600 file:text-white hover:file:bg-red-700" />
-      <p class="text-xs text-slate-500 mt-1">Если файл не прикреплен, будет рассчитана стандартная динамика 100-200 км/ч для указанной массы.</p>
+      <p class="text-xs text-slate-500 mt-1">Если файл не прикреплен, будет рассчитана демо-динамика 100-200 км/ч — замер будет помечен «ДЕМО» и не попадёт в общий рейтинг.</p>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-slate-300 mb-1">Привязать машину из гаража <span class="text-slate-500">(опционально)</span></label>
+      <select name="garage_car_id" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-red-500 text-sm">
+        <option value="">— Без привязки —</option>
+        <% @garage_cars.each do |car| %>
+          <option value="<%= car.id %>"><%= car.display_name %></option>
+        <% end %>
+      </select>
+      <% if @garage_cars.none? %>
+        <p class="text-xs text-slate-500 mt-1">У вашего профиля пока нет машин в гараже — <%= link_to "добавьте", new_garage_car_path, class: "text-red-400 hover:underline" %>, чтобы связывать замеры с автомобилем.</p>
+      <% end %>
     </div>
 
     <div class="pt-4 border-t border-slate-800 flex justify-end gap-3">

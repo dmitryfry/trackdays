@@ -77,7 +77,10 @@ class TelemetryAndEventsJourneyTest < ActionDispatch::IntegrationTest
     assert_equal @session.id, json_feed["session_id"]
     assert json_feed["results"].any? { |l| l["pilot_name"] == "Сергей Борисов" }
 
-    # 4. GPSDyno Power Calculation
+    # 4. GPSDyno Power Calculation (форма требует логина — регистрируемся)
+    user = User.create!(name: "Телеметрический Пилот", email: "telemetry-journey@example.com", password: "password123", role: "pilot")
+    post login_url, params: { email: user.email, password: "password123" }
+
     get new_gps_dyno_url
     assert_response :success
 
@@ -91,6 +94,7 @@ class TelemetryAndEventsJourneyTest < ActionDispatch::IntegrationTest
 
     dyno_run = GpsDynoRun.find_by(title: "Замер BMW M2 CS Stage 2")
     assert_not_nil dyno_run
+    assert dyno_run.demo?, "замер без CSV-файла помечается как демо"
     assert_redirected_to gps_dyno_run_url(dyno_run)
     follow_redirect!
     assert_response :success
