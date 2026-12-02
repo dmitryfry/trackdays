@@ -11,6 +11,8 @@ class User < ApplicationRecord
 
   before_validation :normalize_email
 
+  RESET_TOKEN_TTL = 30.minutes
+
   def role_title
     case role
     when "admin" then "Администратор"
@@ -20,6 +22,23 @@ class User < ApplicationRecord
     when "seller" then "Продавец"
     else "Зритель / Участник"
     end
+  end
+
+  # Выдаёт одноразовый токен восстановления: в БД хранится SHA2-дайджест
+  def generate_reset_token!
+    raw_token = SecureRandom.urlsafe_base64(24)
+    update!(reset_digest: Digest::SHA2.hexdigest(raw_token), reset_sent_at: Time.current)
+    raw_token
+  end
+
+  def reset_token_valid?(raw_token)
+    return false if reset_digest.blank? || reset_sent_at.blank? || raw_token.blank?
+    ActiveSupport::SecurityUtils.secure_compare(reset_digest, Digest::SHA2.hexdigest(raw_token)) &&
+      reset_sent_at > RESET_TOKEN_TTL.ago
+  end
+
+  def clear_reset_token!
+    update!(reset_digest: nil, reset_sent_at: nil)
   end
 
   private

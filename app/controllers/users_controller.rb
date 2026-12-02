@@ -1,10 +1,12 @@
 class UsersController < ApplicationController
+  before_action :require_user, only: [:show, :edit, :update, :edit_password, :update_password]
+
   def new
     @user = User.new
   end
 
   def create
-    @user = User.new(user_params)
+    @user = User.new(registration_params)
     if @user.save
       UserMailer.welcome(@user).deliver_later
       session[:user_id] = @user.id
@@ -15,13 +17,50 @@ class UsersController < ApplicationController
   end
 
   def show
-    @user = current_user || User.first
-    redirect_to login_path unless @user
+    @user = current_user
+  end
+
+  def edit
+    @user = current_user
+  end
+
+  def update
+    @user = current_user
+    if @user.update(profile_params)
+      redirect_to profile_path, notice: "Профиль обновлён."
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def edit_password
+    @user = current_user
+  end
+
+  def update_password
+    @user = current_user
+    unless @user.authenticate(params[:current_password].to_s)
+      @user.errors.add(:current_password, "неверный текущий пароль")
+      return render :edit_password, status: :unprocessable_entity
+    end
+    if @user.update(password_params)
+      redirect_to profile_path, notice: "Пароль изменён."
+    else
+      render :edit_password, status: :unprocessable_entity
+    end
   end
 
   private
 
-  def user_params
-    params.require(:user).permit(:name, :email, :password, :password_confirmation, :role, :telegram_username, :bio)
+  def registration_params
+    params.require(:user).permit(:name, :email, :password, :password_confirmation, :telegram_username, :bio)
+  end
+
+  def profile_params
+    params.require(:user).permit(:name, :telegram_username, :bio, :avatar_url)
+  end
+
+  def password_params
+    params.require(:user).permit(:password, :password_confirmation)
   end
 end

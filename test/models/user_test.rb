@@ -48,4 +48,20 @@ class UserTest < ActiveSupport::TestCase
     )
     assert_not user.valid?
   end
+
+  test "reset token round-trip and expiry" do
+    user = User.create!(
+      name: "Reset Me",
+      email: "reset-token@example.com",
+      password: "password123",
+      role: "pilot"
+    )
+    raw_token = user.generate_reset_token!
+    assert user.reset_digest.present?
+    assert user.reset_token_valid?(raw_token)
+    assert_not user.reset_token_valid?("wrong-token")
+
+    user.update!(reset_sent_at: (User::RESET_TOKEN_TTL + 15.minutes).ago)
+    assert_not user.reset_token_valid?(raw_token), "токен должен истекать"
+  end
 end
