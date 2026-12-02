@@ -180,6 +180,26 @@ class AdminControllerTest < ActionDispatch::IntegrationTest
     assert booking.cancelled?
   end
 
+  test "admin imports lap protocol csv" do
+    session = TimingSession.create!(
+      track: @track, name: "Импортируемая сессия", session_type: "track_day", started_at: Time.current, status: "finished"
+    )
+    login_as(@admin)
+
+    assert_difference("LapResult.count", 2) do
+      post admin_timing_import_url, params: {
+        session_id: session.id,
+        protocol_file: fixture_file_upload("timing_protocol.csv", "text/csv")
+      }
+    end
+    assert_redirected_to timing_session_path(session)
+    follow_redirect!
+    assert_match /Импортировано кругов: 2/, response.body
+
+    session.reload
+    assert_equal 2, session.lap_results.count
+  end
+
   test "admin cannot block admins" do
     @admin2 = User.create!(name: "Второй Админ", email: "admin2-suite@example.com", password: "password123", role: "admin")
     login_as(@admin)

@@ -18,6 +18,7 @@ Rails.application.routes.draw do
   patch 'admin/users/:id/unblock', to: 'admin#unblock_user', as: :admin_user_unblock
   patch 'admin/bookings/:id/confirm', to: 'admin#confirm_booking', as: :admin_booking_confirm
   patch 'admin/bookings/:id/cancel', to: 'admin#cancel_booking', as: :admin_booking_cancel
+  post 'admin/timing/import', to: 'admin#import_laps', as: :admin_timing_import
 
   # Live Timing & Telemetry
   get 'timing', to: 'timing#index', as: :timing
