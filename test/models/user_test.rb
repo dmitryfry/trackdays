@@ -28,6 +28,17 @@ class UserTest < ActiveSupport::TestCase
     assert_not dup.valid?
   end
 
+  test "should accept admin role" do
+    user = User.new(
+      name: "Админ TrackDays",
+      email: "admin-seed-test@example.com",
+      password: "password123",
+      role: "admin"
+    )
+    assert user.valid?
+    assert_equal "Администратор", user.role_title
+  end
+
   test "should reject invalid role" do
     user = User.new(
       name: "Invalid Role",

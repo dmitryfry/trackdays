@@ -7,12 +7,13 @@ class User < ApplicationRecord
 
   validates :name, presence: true
   validates :email, presence: true, uniqueness: { case_sensitive: false }, format: { with: URI::MailTo::EMAIL_REGEXP }
-  validates :role, inclusion: { in: %w[pilot track_owner organizer seller spectator] }
+  validates :role, inclusion: { in: %w[admin pilot track_owner organizer seller spectator] }
 
   before_validation :normalize_email
 
   def role_title
     case role
+    when "admin" then "Администратор"
     when "pilot" then "Пилот"
     when "track_owner" then "Владелец автодрома"
     when "organizer" then "Организатор"
