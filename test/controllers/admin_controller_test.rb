@@ -180,6 +180,24 @@ class AdminControllerTest < ActionDispatch::IntegrationTest
     assert booking.cancelled?
   end
 
+  test "admin polls sim servers and edits status manually" do
+    server = SimServer.create!(name: "Админский Риг", server_ip: "127.0.0.1", http_port: 8099, track_name: "ks_test", status: "online")
+    login_as(@admin)
+
+    # опрос: сервер недоступен → офлайн, без ошибок страницы
+    post admin_servers_poll_url, params: {}
+    assert_redirected_to admin_path
+    server.reload
+    assert_equal "offline", server.status
+
+    # ручной fallback: вернуть в online
+    patch admin_server_update_url(server), params: { status: "online", online_drivers: 2 }
+    assert_redirected_to admin_path
+    server.reload
+    assert_equal "online", server.status
+    assert_equal 2, server.online_drivers
+  end
+
   test "admin imports lap protocol csv" do
     session = TimingSession.create!(
       track: @track, name: "Импортируемая сессия", session_type: "track_day", started_at: Time.current, status: "finished"

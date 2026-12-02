@@ -73,3 +73,26 @@ class SimracingControllerTest < ActionDispatch::IntegrationTest
     assert_select "h3", text: @mod.title
   end
 end
+
+class SimracingOfflineServersTest < ActionDispatch::IntegrationTest
+  setup do
+    @online = SimServer.create!(name: "Онлайн Сервер", server_ip: "1.2.3.4", http_port: 8081, track_name: "ks_moscow", status: "online", online_drivers: 5, capacity: 24)
+    @offline = SimServer.create!(name: "Офлайн Сервер", server_ip: "1.2.3.5", http_port: 8082, track_name: "ks_nring", status: "offline", online_drivers: 0, capacity: 24)
+  end
+
+  test "offline servers are listed with offline badge" do
+    get sim_servers_url
+    assert_response :success
+    assert_select "h3", text: "Онлайн Сервер"
+    assert_select "h3", text: "Офлайн Сервер"
+    assert_select "span", text: "OFFLINE"
+  end
+
+  test "online server is ordered first" do
+    get sim_servers_url
+    assert_response :success
+    online_pos = response.body.index("Онлайн Сервер")
+    offline_pos = response.body.index("Офлайн Сервер")
+    assert online_pos < offline_pos, "онлайн-серверы должны идти раньше офлайна"
+  end
+end

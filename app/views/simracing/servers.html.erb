@@ -31,8 +31,8 @@
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 hover:border-slate-700 transition-all flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between gap-2 mb-3">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold <%= server.status == 'online' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-amber-950 text-amber-400 border border-amber-800' %>">
-              <span class="w-1.5 h-1.5 rounded-full <%= server.status == 'online' ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500' %>"></span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold <%= server.status == 'online' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : server.status == 'offline' ? 'bg-slate-800 text-slate-400 border border-slate-700' : 'bg-amber-950 text-amber-400 border border-amber-800' %>">
+              <span class="w-1.5 h-1.5 rounded-full <%= server.status == 'online' ? 'bg-emerald-500 animate-pulse' : server.status == 'offline' ? 'bg-slate-500' : 'bg-amber-500' %>"></span>
               <%= server.status.upcase %>
             </span>
             <span class="text-xs text-slate-400 font-mono"><%= server.server_ip %>:<%= server.tcp_port %></span>
