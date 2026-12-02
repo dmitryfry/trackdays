@@ -1,0 +1,49 @@
+<div class="max-w-3xl mx-auto space-y-6">
+  <%= link_to "← AI Гоночный инженер", wiki_path, class: "text-xs text-red-400 hover:underline" %>
+  <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-10">
+    <h1 class="text-3xl font-extrabold text-white tracking-tight">Подготовка авто к трек-дню</h1>
+    <p class="text-slate-400 text-sm mt-2">Технический чек-лист: от тормозов до затяжки колёс.</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6">
+      <h2 class="text-lg font-bold text-white mb-3">Тормозная система</h2>
+      <ul class="list-disc pl-5 space-y-2 text-slate-300 text-sm leading-relaxed">
+        <li>Свежая тормозная жидкость с высокой точкой кипения (DOT 4 racing или DOT 5.1) — меняйте раз в 1–2 трек-дня.</li>
+        <li>Колодки: остаток от 50% для любительских групп, гоночные компаунды — по рекомендации сервиса.</li>
+        <li>Проверьте тормозные шланги на трещины и диски на биение и тепловые трещины.</li>
+      </ul>
+    </div>
+
+    <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6">
+      <h2 class="text-lg font-bold text-white mb-3">Шины и колёса</h2>
+      <ul class="list-disc pl-5 space-y-2 text-slate-300 text-sm leading-relaxed">
+        <li>Дорожные шины — протектор от 3 мм и DOT не старше 5 лет; слики — до предела износа по индикаторам.</li>
+        <li>Затяжка колёс динамометрическим ключом перед каждой сессией.</li>
+        <li>Давление «на холодную» подберите по шинному гайду, корректируйте по отжигу протектора.</li>
+      </ul>
+    </div>
+
+    <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6">
+      <h2 class="text-lg font-bold text-white mb-3">Подвеска и рулевое</h2>
+      <ul class="list-disc pl-5 space-y-2 text-slate-300 text-sm leading-relaxed">
+        <li>Проверьте стойки на подтёки, сайлентблоки на люфты, пыльники ШРУС и рулевые наконечники.</li>
+        <li>Развал-схождение — под спортивные настройки перед первым трек-днем сезона.</li>
+        <li>Бустер и подушки безопасности — штатно, отключение подушек запрещено без каркаса.</li>
+      </ul>
+    </div>
+
+    <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6">
+      <h2 class="text-lg font-bold text-white mb-3">Салон и жидкие швах</h2>
+      <ul class="list-disc pl-5 space-y-2 text-slate-300 text-sm leading-relaxed">
+        <li>Уберите всё из салона и багажника: бутылки, регистраторы, домкраты — всё, что может улететь.</li>
+        <li>Проверьте уровень масла и антифриза, крышки залиты, течи устранены.</li>
+        <li>Буксировочные проушины доступны: подсуньте их на видное место перед сессией.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center">
+    <p class="text-slate-400 text-sm">Нужен разбор под ваш автомобиль? <%= link_to "Спросите AI инженера", wiki_path, class: "text-red-400 font-semibold hover:underline" %>.</p>
+  </div>
+</div>

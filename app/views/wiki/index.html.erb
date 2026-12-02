@@ -82,21 +82,36 @@
     <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">База знаний</h2>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <% [
-        { title: 'Флаги и сигналы', desc: 'Желтый, красный, синий, клетчатый — регламент маршалов' },
-        { title: 'Подготовка авто', desc: 'Тормозная жидкость, колодки, затяжка колес и чек-лист' },
-        { title: 'Траектории', desc: 'Геометрический и гоночный апекс, точки торможения' }
+        { title: 'Флаги и сигналы', desc: 'Желтый, красный, синий, клетчатый — регламент маршалов', slug: 'flags' },
+        { title: 'Подготовка авто', desc: 'Тормозная жидкость, колодки, затяжка колес и чек-лист', slug: 'preparation' },
+        { title: 'Траектории', desc: 'Геометрический и гоночный апекс, точки торможения', slug: 'trajectories' }
       ].each do |item| %>
-        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-racing-red/50 dark:hover:border-racing-red/50 transition-all cursor-pointer group shadow-sm">
+        <%= link_to wiki_knowledge_path(item[:slug]), class: "block bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-racing-red/50 dark:hover:border-racing-red/50 transition-all group shadow-sm" do %>
           <h3 class="font-bold text-base text-slate-900 dark:text-white group-hover:text-racing-red transition-colors"><%= item[:title] %></h3>
           <p class="text-slate-500 dark:text-slate-400 text-xs mt-2 leading-relaxed"><%= item[:desc] %></p>
           <div class="mt-4 flex items-center gap-1 text-xs font-semibold text-racing-red">
             <span>Читать раздел</span>
             <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
           </div>
-        </div>
+        <% end %>
       <% end %>
     </div>
   </div>
+
+  <% if @recent_conversations.any? %>
+    <div>
+      <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">Мои последние вопросы</h2>
+      <div class="space-y-3">
+        <% @recent_conversations.each do |conversation| %>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+            <div class="text-xs font-semibold text-slate-900 dark:text-white"><%= truncate(conversation.question, length: 120) %></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2"><%= truncate(conversation.answer, length: 200) %></div>
+            <div class="text-[11px] text-slate-400 mt-2 font-mono"><%= conversation.created_at.strftime("%d.%m.%Y %H:%M") %></div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
 </div>
 
 <script>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_02_110001) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_02_111000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -460,6 +460,18 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_02_110001) do
     t.index ["pilot_id"], name: "index_users_on_pilot_id"
   end
 
+  create_table "wiki_conversations", force: :cascade do |t|
+    t.bigint "user_id"
+    t.string "ip_address"
+    t.text "question", null: false
+    t.text "answer", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ip_address", "created_at"], name: "index_wiki_conversations_on_ip_address_and_created_at"
+    t.index ["user_id", "created_at"], name: "index_wiki_conversations_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_wiki_conversations_on_user_id"
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "article_likes", "articles"
@@ -502,4 +514,5 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_02_110001) do
   add_foreign_key "timing_sessions", "events"
   add_foreign_key "timing_sessions", "tracks"
   add_foreign_key "users", "pilots"
+  add_foreign_key "wiki_conversations", "users"
 end

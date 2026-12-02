@@ -125,5 +125,6 @@ Rails.application.routes.draw do
   get 'search', to: 'search#index', as: :search
 
   # API routes for Wiki (AI service)
+  get 'wiki/knowledge/:slug', to: 'wiki#knowledge', as: :wiki_knowledge, constraints: { slug: /(flags|preparation|trajectories)/ }
   post 'wiki/ask', to: 'wiki#ask'
 end
