@@ -107,6 +107,18 @@
     </div>
   </div>
 
+  <!-- Media quick actions -->
+  <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div>
+      <h2 class="font-bold text-white">Медиа</h2>
+      <p class="text-[11px] text-slate-500 mt-1">Видео: <%= MediaVideo.count %> • Новости: <%= Article.where(category: "news").count %> • Статьи: <%= Article.count %></p>
+    </div>
+    <div class="flex items-center gap-2">
+      <%= link_to "+ Видео", new_admin_video_path, class: "text-xs px-3 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-white font-medium" %>
+      <%= link_to "+ Новость", new_admin_news_path, class: "text-xs px-3 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-white font-medium" %>
+    </div>
+  </div>
+
   <!-- Sim servers management -->
   <div class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
     <div class="p-4 border-b border-slate-800 flex items-center justify-between">

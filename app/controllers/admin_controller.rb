@@ -95,6 +95,53 @@ class AdminController < ApplicationController
     redirect_to admin_path, notice: "Бронь #{@booking.customer_name} отменена."
   end
 
+  # Медиа: добавление видео и новостных статей
+  def new_video
+    @video = MediaVideo.new(category: "onboard")
+    prepare_video_form
+  end
+
+  def create_video
+    @video = MediaVideo.new(video_params)
+    if @video.save
+      redirect_to videos_path, notice: "Видео «#{@video.title}» добавлено."
+    else
+      prepare_video_form
+      render :new_video, status: :unprocessable_entity
+    end
+  end
+
+  def destroy_video
+    @video = MediaVideo.find(params[:id])
+    @video.destroy
+    redirect_to videos_path, notice: "Видео «#{@video.title}» удалено."
+  end
+
+  def new_news
+    @article = Article.new(category: "news")
+  end
+
+  def create_news
+    @article = Article.new(
+      user: current_user,
+      category: "news",
+      published: true,
+      published_at: Time.current
+    )
+    @article.assign_attributes(news_params)
+    if @article.save
+      redirect_to news_path, notice: "Новость «#{@article.title}» опубликована."
+    else
+      render :new_news, status: :unprocessable_entity
+    end
+  end
+
+  def destroy_news
+    @article = Article.find(params[:id])
+    @article.destroy
+    redirect_to news_path, notice: "Новость «#{@article.title}» удалена."
+  end
+
   # Ручной опрос AC Server API прямо из админки
   def poll_servers
     AcServerStatusPoller.poll_all!
@@ -135,6 +182,19 @@ class AdminController < ApplicationController
 
   def set_user
     @user = User.find(params[:id])
+  end
+
+  def prepare_video_form
+    @tracks = Track.order(:name)
+    @pilots = Pilot.order(:name)
+  end
+
+  def video_params
+    params.require(:media_video).permit(:title, :video_url, :category, :description, :thumbnail_url, :track_id, :pilot_id)
+  end
+
+  def news_params
+    params.require(:article).permit(:title, :summary, :content, :cover_image_url)
   end
 
   def event_params
