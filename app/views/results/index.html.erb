@@ -1,62 +1,181 @@
-<div>
-  <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+<div class="space-y-8">
+  <!-- Header -->
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-900 border border-slate-800 p-6 rounded-xl">
     <div>
-      <h1 class="text-3xl font-bold text-white">Результаты соревнований</h1>
-      <p class="text-slate-400 mt-1">Пилот: <%= @pilot.name %> | Событие: <%= @event&.title || 'N/A' %></p>
-    </div>
-    <div class="flex items-center gap-4 bg-slate-900 p-3 rounded-lg border border-slate-800">
-      <div class="text-right">
-        <div class="text-xs text-slate-500 uppercase font-bold">Лучший круг</div>
-        <div class="text-xl font-mono text-yellow-500 font-bold"><%= @pilot.best_lap %></div>
-      </div>
-      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-    </div>
-  </div>
-
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-    <!-- Main Chart Placeholder -->
-    <div class="lg:col-span-2 bg-slate-900 p-6 rounded-xl border border-slate-800">
-      <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-        Прогресс времени круга
-      </h2>
-      <div class="h-[300px] w-full flex items-center justify-center text-slate-500">
-        <p>График будет отображаться здесь (требуется JavaScript библиотека для графиков)</p>
-      </div>
-    </div>
-
-    <!-- Laptimes Table -->
-    <div class="bg-slate-900 p-6 rounded-xl border border-slate-800">
-      <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        Детализация
-      </h2>
-      <div class="overflow-hidden rounded-lg border border-slate-800">
-        <table class="w-full text-sm text-left">
-          <thead class="bg-slate-800 text-slate-400">
-            <tr>
-              <th class="px-4 py-3">Сессия</th>
-              <th class="px-4 py-3">Время (сек)</th>
-              <th class="px-4 py-3">Статус</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-800">
-            <% @lap_results.each do |lap| %>
-              <tr class="hover:bg-slate-800/50 transition-colors">
-                <td class="px-4 py-3 font-medium">#<%= lap.session %></td>
-                <td class="px-4 py-3 font-mono text-slate-200"><%= sprintf('%.3f', lap.lap_time) %></td>
-                <td class="px-4 py-3">
-                  <% if lap.respond_to?(:is_valid) ? lap.is_valid : (lap.respond_to?(:valid) ? lap.valid : false) %>
-                    <span class="text-emerald-500 text-xs uppercase font-bold">Valid</span>
-                  <% else %>
-                    <span class="text-red-500 text-xs uppercase font-bold">Invalid</span>
-                  <% end %>
-                </td>
-              </tr>
+      <h1 class="text-3xl font-extrabold text-white tracking-tight">Результаты соревнований</h1>
+      <p class="text-slate-400 text-sm mt-1">
+        <% if @pilot %>
+          Пилот: <span class="text-slate-200 font-medium"><%= @pilot.name %></span>
+          <% if @session %>
+            | Сессия: <span class="text-slate-200 font-medium"><%= @session.name %></span>
+            <% if @session.track %>
+              (<%= @session.track.name %><%= ", #{@session.track.length_km} км" if @session.track.length_km.present? %>)
             <% end %>
-          </tbody>
-        </table>
+          <% elsif @lap_results.any? %>
+            | Сессия: все сессии пилота
+          <% end %>
+        <% else %>
+          Нет данных: ни один пилот ещё не имеет зафиксированных кругов
+        <% end %>
+      </p>
+    </div>
+    <% if @best_lap %>
+      <div class="flex items-center gap-4 bg-slate-950 p-3 rounded-lg border border-slate-800">
+        <div class="text-right">
+          <div class="text-xs text-slate-500 uppercase font-bold">Лучший круг (валидный)</div>
+          <div class="text-xl font-mono text-yellow-500 font-bold"><%= LapResult.new(lap_time: @best_lap).formatted_lap_time %></div>
+        </div>
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Selectors -->
+  <% if @pilots.any? %>
+    <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+      <%= form_with url: results_path, method: :get, local: true, class: "flex flex-wrap items-center gap-3" do |f| %>
+        <label class="text-xs text-slate-400 uppercase font-bold">Пилот</label>
+        <%= f.collection_select :pilot_id, @pilots, :id, :name, { selected: @pilot&.id }, class: "bg-slate-950 border border-slate-700 text-slate-200 text-sm rounded-lg px-3 py-2" %>
+        <label class="text-xs text-slate-400 uppercase font-bold">Сессия</label>
+        <%= f.collection_select :session_id, @sessions, :id,
+              ->(s) { "#{s.name} (#{s.track&.name || 'без трассы'})" },
+              { include_blank: "Все сессии пилота", selected: @session&.id }, class: "bg-slate-950 border border-slate-700 text-slate-200 text-sm rounded-lg px-3 py-2" %>
+        <%= f.submit "Показать", class: "px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm rounded-lg font-medium cursor-pointer" %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @lap_results.any? %>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Lap time progress chart (SVG) -->
+      <div class="lg:col-span-2 bg-slate-900 p-6 rounded-xl border border-slate-800">
+        <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          Прогресс времени круга
+        </h2>
+        <%
+          width = 800
+          height = 300
+          padding = 48
+          plot_w = width - padding * 2
+          plot_h = height - padding * 2
+
+          chart_laps = @lap_results.select { |lap| lap.lap_time.present? }
+          min_time = [chart_laps.map(&:lap_time).min - 1, 0].max
+          max_time = chart_laps.map(&:lap_time).max + 1
+          span = [max_time - min_time, 0.001].max
+          valid_laps = chart_laps.select(&:is_valid)
+          invalid_laps = chart_laps.reject(&:is_valid)
+
+          lap_x = ->(lap, idx, total) { padding + (total <= 1 ? plot_w / 2.0 : idx.to_f / (total - 1) * plot_w) }
+          lap_y = ->(lap) { (height - padding) - ((lap.lap_time - min_time) / span) * plot_h }
+
+          path_d = valid_laps.map.with_index do |lap, i|
+            idx = chart_laps.index(lap)
+            "#{i == 0 ? 'M' : 'L'} #{lap_x.call(lap, idx, chart_laps.size).round(1)} #{lap_y.call(lap).round(1)}"
+          end.join(" ")
+        %>
+        <div class="w-full overflow-x-auto">
+          <svg viewBox="0 0 <%= width %> <%= height %>" class="w-full h-auto bg-slate-950 rounded-lg p-2 border border-slate-800">
+            <!-- Grid lines -->
+            <line x1="<%= padding %>" y1="<%= height - padding %>" x2="<%= width - padding %>" y2="<%= height - padding %>" stroke="#334155" stroke-width="1" />
+            <line x1="<%= padding %>" y1="<%= padding %>" x2="<%= padding %>" y2="<%= height - padding %>" stroke="#334155" stroke-width="1" />
+            <line x1="<%= padding %>" y1="<%= padding + plot_h / 2 %>" x2="<%= width - padding %>" y2="<%= padding + plot_h / 2 %>" stroke="#1e293b" stroke-dasharray="4" stroke-width="1" />
+
+            <!-- Y labels -->
+            <text x="<%= padding - 6 %>" y="<%= padding + 4 %>" fill="#94a3b8" font-size="11" text-anchor="end" font-family="monospace"><%= sprintf('%.1f', max_time) %></text>
+            <text x="<%= padding - 6 %>" y="<%= height - padding + 4 %>" fill="#94a3b8" font-size="11" text-anchor="end" font-family="monospace"><%= sprintf('%.1f', min_time) %></text>
+
+            <!-- X labels: first, middle, last lap number -->
+            <% [chart_laps.first, chart_laps[chart_laps.size / 2], chart_laps.last].uniq.each do |lap| %>
+              <% idx = chart_laps.index(lap) %>
+              <text x="<%= lap_x.call(lap, idx, chart_laps.size) %>" y="<%= height - padding + 20 %>" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="monospace">круг <%= lap.lap_number || lap.session || idx + 1 %></text>
+            <% end %>
+
+            <!-- Valid laps line -->
+            <path d="<%= path_d %>" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Invalid laps markers -->
+            <% invalid_laps.each do |lap| %>
+              <% idx = chart_laps.index(lap) %>
+              <circle cx="<%= lap_x.call(lap, idx, chart_laps.size).round(1) %>" cy="<%= lap_y.call(lap).round(1) %>" r="5" fill="none" stroke="#ef4444" stroke-width="2" />
+            <% end %>
+
+            <!-- Best lap marker -->
+            <% best_chart_lap = valid_laps.min_by(&:lap_time) %>
+            <% if best_chart_lap %>
+              <% idx = chart_laps.index(best_chart_lap) %>
+              <circle cx="<%= lap_x.call(best_chart_lap, idx, chart_laps.size).round(1) %>" cy="<%= lap_y.call(best_chart_lap).round(1) %>" r="6" fill="#eab308" />
+              <text x="<%= [lap_x.call(best_chart_lap, idx, chart_laps.size) - 12, padding + 4].max %>" y="<%= lap_y.call(best_chart_lap) - 12 %>" fill="#eab308" font-size="11" font-family="monospace">лучший</text>
+            <% end %>
+
+            <!-- Legend -->
+            <line x1="<%= width - padding - 150 %>" y1="<%= padding - 16 %>" x2="<%= width - padding - 130 %>" y2="<%= padding - 16 %>" stroke="#22c55e" stroke-width="3" />
+            <text x="<%= width - padding - 124 %>" y="<%= padding - 12 %>" fill="#94a3b8" font-size="11" font-family="monospace">валидные</text>
+            <circle cx="<%= width - padding - 40 %>" cy="<%= padding - 16 %>" r="4" fill="none" stroke="#ef4444" stroke-width="2" />
+            <text x="<%= width - padding - 30 %>" y="<%= padding - 12 %>" fill="#94a3b8" font-size="11" font-family="monospace">сбитые</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Laptimes table -->
+      <div class="bg-slate-900 p-6 rounded-xl border border-slate-800">
+        <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Детализация
+        </h2>
+        <div class="overflow-x-auto rounded-lg border border-slate-800">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-800 text-slate-400">
+              <tr>
+                <th class="px-3 py-3">Круг</th>
+                <th class="px-3 py-3">Время</th>
+                <th class="px-3 py-3" colspan="3">Секторы</th>
+                <th class="px-3 py-3">Статус</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              <% @lap_results.each do |lap| %>
+                <tr class="hover:bg-slate-800/50 transition-colors">
+                  <td class="px-3 py-3 font-medium text-slate-300"><%= lap.lap_number || lap.session %></td>
+                  <td class="px-3 py-3 font-mono text-slate-200 whitespace-nowrap">
+                    <%= lap.formatted_lap_time %>
+                    <% if @best_lap && lap.lap_time == @best_lap %>
+                      <span class="text-yellow-500 text-xs">★</span>
+                    <% end %>
+                  </td>
+                  <% [lap.sector_1_time, lap.sector_2_time, lap.sector_3_time].each_with_index do |sector, i| %>
+                    <td class="px-2 py-3 font-mono text-xs whitespace-nowrap <%= 'text-yellow-400 font-bold' if @best_sectors[i + 1] && sector == @best_sectors[i + 1] %>">
+                      <%= sector ? sprintf('%.2f', sector) : '—' %>
+                    </td>
+                  <% end %>
+                  <td class="px-3 py-3">
+                    <% if lap.is_valid %>
+                      <span class="text-emerald-500 text-xs uppercase font-bold">Valid</span>
+                    <% else %>
+                      <span class="text-red-500 text-xs uppercase font-bold">Invalid</span>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+        <% if (top_speeds = @lap_results.where.not(top_speed: nil)).any? %>
+          <p class="text-xs text-slate-500 mt-4">
+            Максимальная скорость в сессии:
+            <span class="text-slate-300 font-mono"><%= sprintf('%.1f', top_speeds.maximum(:top_speed)) %> км/ч</span>
+          </p>
+        <% end %>
       </div>
     </div>
-  </div>
+  <% elsif @pilot %>
+    <div class="bg-slate-900 border border-slate-800 p-12 rounded-xl text-center">
+      <p class="text-slate-400">Для выбранного пилота и сессии кругов не зафиксировано. Выберите другую сессию или пилота.</p>
+    </div>
+  <% else %>
+    <div class="bg-slate-900 border border-slate-800 p-12 rounded-xl text-center">
+      <p class="text-slate-400">Нет результатов: протоколы кругов появятся здесь после первых зафиксированных сессий тайминга.</p>
+    </div>
+  <% end %>
 </div>
