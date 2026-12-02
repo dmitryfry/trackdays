@@ -21,6 +21,12 @@ Rails.application.routes.draw do
   post 'admin/timing/import', to: 'admin#import_laps', as: :admin_timing_import
   post 'admin/servers/poll', to: 'admin#poll_servers', as: :admin_servers_poll
   patch 'admin/servers/:id', to: 'admin#update_server', as: :admin_server_update
+  get 'admin/media/videos/new', to: 'admin#new_video', as: :new_admin_video
+  post 'admin/media/videos', to: 'admin#create_video'
+  delete 'admin/media/videos/:id', to: 'admin#destroy_video', as: :admin_video_destroy
+  get 'admin/media/news/new', to: 'admin#new_news', as: :new_admin_news
+  post 'admin/media/news', to: 'admin#create_news'
+  delete 'admin/media/news/:id', to: 'admin#destroy_news', as: :admin_news_destroy
 
   # Live Timing & Telemetry
   get 'timing', to: 'timing#index', as: :timing

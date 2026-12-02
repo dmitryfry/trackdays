@@ -18,7 +18,15 @@
             <%= article.summary || truncate(article.content, length: 120) %>
           </p>
         </div>
-        <div class="px-5 py-3 border-t border-slate-800 text-right">
+        <div class="px-5 py-3 border-t border-slate-800 flex items-center justify-between">
+          <% if current_user&.role == "admin" %>
+            <%= button_to "Удалить", admin_news_destroy_path(article), method: :delete,
+                  data: { turbo_confirm: "Удалить новость «#{article.title}»?" },
+                  form_class: "inline",
+                  class: "text-[11px] text-slate-500 hover:text-red-400 transition-colors" %>
+          <% else %>
+            <span></span>
+          <% end %>
           <%= link_to "Подробнее →", blog_post_path(article.slug), class: "text-xs text-red-400 font-semibold hover:underline" %>
         </div>
       </div>

@@ -218,6 +218,76 @@ class AdminControllerTest < ActionDispatch::IntegrationTest
     assert_equal 2, session.lap_results.count
   end
 
+  test "admin adds and removes media video" do
+    login_as(@admin)
+
+    assert_difference("MediaVideo.count") do
+      post admin_media_videos_url, params: {
+        media_video: {
+          title: "Борт: GT3 на Игоре",
+          video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+          category: "onboard"
+        }
+      }
+    end
+    assert_redirected_to videos_path
+
+    video = MediaVideo.find_by(title: "Борт: GT3 на Игоре")
+    assert_equal "youtube", video.platform
+    assert_equal "https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg", video.thumbnail_url
+
+    get videos_url
+    assert_response :success
+    assert_includes response.body, "Борт: GT3 на Игоре"
+    assert_includes response.body, "img.youtube.com"
+
+    assert_difference("MediaVideo.count", -1) do
+      delete admin_video_destroy_url(video)
+    end
+    assert_redirected_to videos_path
+  end
+
+  test "admin publishes and removes news article" do
+    login_as(@admin)
+
+    assert_difference("Article.count") do
+      post admin_media_news_url, params: {
+        article: {
+          title: "Новость из админки",
+          summary: "Краткий лид",
+          content: "Полный текст новости, опубликованной через админ-панель."
+        }
+      }
+    end
+    assert_redirected_to news_path
+
+    article = Article.find_by(title: "Новость из админки")
+    assert_equal "news", article.category
+    assert article.published?
+    assert_equal @admin.id, article.user_id
+
+    get news_url
+    assert_response :success
+    assert_includes response.body, "Новость из админки"
+
+    assert_difference("Article.count", -1) do
+      delete admin_news_destroy_url(article)
+    end
+    assert_redirected_to news_path
+  end
+
+  test "non-admin cannot access media admin forms" do
+    login_as(@pilot)
+    get new_admin_video_url
+    assert_redirected_to root_url
+    post admin_media_videos_url, params: { media_video: { title: "x", video_url: "https://example.com/v" } }
+    assert_redirected_to root_url
+    get new_admin_news_url
+    assert_redirected_to root_url
+    post admin_media_news_url, params: { article: { title: "x", content: "y" } }
+    assert_redirected_to root_url
+  end
+
   test "admin cannot block admins" do
     @admin2 = User.create!(name: "Второй Админ", email: "admin2-suite@example.com", password: "password123", role: "admin")
     login_as(@admin)
