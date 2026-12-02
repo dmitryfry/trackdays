@@ -322,9 +322,9 @@
           <div class="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-400 dark:text-slate-500 font-mono">
             <div>© 2026 TrackDays.ru — All lap records verified.</div>
             <div class="flex gap-4">
-              <a href="#" class="hover:underline">Регламент</a>
-              <a href="#" class="hover:underline">Безопасность</a>
-              <a href="#" class="hover:underline">Контакты</a>
+              <%= link_to "Регламент", rules_path, class: "hover:underline" %>
+              <%= link_to "Безопасность", safety_path, class: "hover:underline" %>
+              <%= link_to "Контакты", contacts_path, class: "hover:underline" %>
             </div>
           </div>
         </div>
