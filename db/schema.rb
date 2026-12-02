@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_02_102000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_02_104000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -241,12 +241,14 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_02_102000) do
     t.jsonb "specs_data", default: {}
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "user_id"
     t.index ["city"], name: "index_market_listings_on_city"
     t.index ["deal_type"], name: "index_market_listings_on_deal_type"
     t.index ["garage_car_id"], name: "index_market_listings_on_garage_car_id"
     t.index ["market_category_id"], name: "index_market_listings_on_market_category_id"
     t.index ["pilot_id"], name: "index_market_listings_on_pilot_id"
     t.index ["status"], name: "index_market_listings_on_status"
+    t.index ["user_id"], name: "index_market_listings_on_user_id"
   end
 
   create_table "media_videos", force: :cascade do |t|
@@ -453,6 +455,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_02_102000) do
   add_foreign_key "market_listings", "garage_cars"
   add_foreign_key "market_listings", "market_categories"
   add_foreign_key "market_listings", "pilots"
+  add_foreign_key "market_listings", "users"
   add_foreign_key "media_videos", "pilots"
   add_foreign_key "media_videos", "tracks"
   add_foreign_key "pilots", "teams"

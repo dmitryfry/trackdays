@@ -6,6 +6,7 @@ class MarketListing < ApplicationRecord
   belongs_to :market_category
   belongs_to :pilot, optional: true
   belongs_to :garage_car, optional: true
+  belongs_to :user, optional: true
 
   validates :title, :description, :city, :contact_name, presence: true
   validates :deal_type, inclusion: { in: DEAL_TYPES }
@@ -23,6 +24,23 @@ class MarketListing < ApplicationRecord
       where("title ILIKE :q OR description ILIKE :q OR city ILIKE :q", q: "%#{q}%")
     end
   }
+
+  # Владелец (по прямой связи user или по pilot-связке) либо админ
+  def manageable_by?(user)
+    return false if user.nil?
+    return true if user.role == "admin"
+    return true if user_id.present? && user_id == user.id
+    return true if pilot_id.present? && user.pilot_id.present? && pilot_id == user.pilot_id
+    false
+  end
+
+  def status_label
+    case status
+    when "sold" then "Продано"
+    when "paused" then "Снято"
+    else "Активно"
+    end
+  end
 
   def deal_type_label
     case deal_type

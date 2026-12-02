@@ -36,6 +36,40 @@
     </div>
   <% end %>
 
+  <% my_listings = current_user.market_listings.order(created_at: :desc) %>
+  <% if my_listings.any? %>
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+      <h2 class="text-sm font-bold text-white mb-3">Мои объявления</h2>
+      <div class="space-y-2">
+        <% my_listings.each do |listing| %>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-lg px-4 py-3">
+            <div>
+              <div class="text-sm font-semibold text-white">
+                <%= link_to listing.title, market_listing_path(listing), class: "hover:underline" %>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">
+                <%= listing.deal_type_label %> • <%= listing.formatted_price %> • <%= listing.created_at.strftime("%d.%m.%Y") %>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <% if listing.status == "active" %>
+                <span class="text-xs font-bold uppercase text-emerald-400">Активно</span>
+              <% else %>
+                <span class="text-xs font-bold uppercase <%= listing.status == "sold" ? "text-slate-300" : "text-slate-500" %>"><%= listing.status_label %></span>
+              <% end %>
+              <% if listing.status == "active" %>
+                <%= button_to "Продано", market_listing_status_path(listing), params: { status: "sold" }, method: :patch,
+                      class: "text-[11px] px-2.5 py-1.5 bg-slate-800 hover:bg-emerald-700 text-slate-300 rounded-lg font-semibold transition-colors" %>
+                <%= button_to "Снять", market_listing_status_path(listing), params: { status: "paused" }, method: :patch,
+                      class: "text-[11px] px-2.5 py-1.5 bg-slate-800 hover:bg-red-700 text-slate-300 rounded-lg font-semibold transition-colors" %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
   <% my_bookings = current_user.sim_bookings.order(booking_date: :asc).where.not(status: "cancelled") %>
   <% if my_bookings.any? %>
     <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
