@@ -6,11 +6,12 @@
     <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-racing-yellow-amber/10 rounded-full blur-3xl pointer-events-none"></div>
     
     <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-transparent z-10"></div>
-    <img 
-      src="https://picsum.photos/1400/700?grayscale" 
-      alt="Autodrome Racing Track" 
-      class="absolute inset-0 w-full h-full object-cover opacity-30 mix-blend-luminosity scale-105 hover:scale-100 transition-transform duration-1000 ease-out"
-    />
+    <% if @hero_image.present? && @hero_image.start_with?("http") %>
+      <%= image_tag @hero_image,
+        alt: "Autodrome Racing Track",
+        class: "absolute inset-0 w-full h-full object-cover opacity-30 mix-blend-luminosity scale-105 hover:scale-100 transition-transform duration-1000 ease-out"
+      %>
+    <% end %>
 
     <div class="relative z-20 p-6 sm:p-10 md:p-16 max-w-3xl">
       <!-- Odometer / Live Status Pill -->
@@ -18,7 +19,7 @@
         <span class="w-2 h-2 rounded-full bg-racing-red animate-ping"></span>
         <span class="text-white font-bold tracking-wider uppercase">Сезон 2026</span>
         <span class="text-slate-500">|</span>
-        <span class="text-racing-yellow font-semibold tracking-wide">12 Автодромов РФ</span>
+        <span class="text-racing-yellow font-semibold tracking-wide"><%= @tracks_count %> автодромов РФ</span>
       </div>
 
       <h1 class="text-3xl sm:text-5xl md:text-6xl font-black text-white tracking-tight leading-[1.1] mb-6">
@@ -55,8 +56,8 @@
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
     <div class="bg-white dark:bg-racing-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 transition-all hover:border-racing-red/40">
       <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Автодромы</div>
-      <div class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">12 <span class="text-xs font-normal text-slate-400">трасс</span></div>
-      <div class="text-xs text-slate-500 mt-1">Moscow Raceway, Игора Драйв, Сочи...</div>
+      <div class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1"><%= @tracks_count %> <span class="text-xs font-normal text-slate-400">трасс</span></div>
+      <div class="text-xs text-slate-500 mt-1"><%= @track_names.join(", ") %>…</div>
     </div>
     <div class="bg-white dark:bg-racing-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 transition-all hover:border-racing-red/40">
       <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Засечка времени</div>
@@ -65,7 +66,7 @@
     </div>
     <div class="bg-white dark:bg-racing-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 transition-all hover:border-racing-red/40">
       <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Гоночный маркет</div>
-      <div class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">45+ <span class="text-xs font-normal text-slate-400">лотов</span></div>
+      <div class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1"><%= @listings_count %> <span class="text-xs font-normal text-slate-400">лотов</span></div>
       <div class="text-xs text-slate-500 mt-1">Аренда болидов, омологация и шины</div>
     </div>
     <div class="bg-white dark:bg-racing-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 transition-all hover:border-racing-red/40">
