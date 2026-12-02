@@ -1,5 +1,96 @@
 class AdminController < ApplicationController
+  before_action :require_user, :require_admin
+  before_action :set_event, only: [:edit_event, :update_event, :destroy_event]
+  before_action :set_user, only: [:update_user_role, :block_user, :unblock_user]
+
   def index
     @events = Event.includes(:track).order(:date)
+    @users = User.order(:created_at)
+    @stats = {
+      upcoming_events: Event.upcoming.count,
+      pilots: Pilot.count,
+      users: User.where(blocked: false).count,
+      bookings: SimBooking.count,
+      listings: MarketListing.count,
+      registrations: EventRegistration.active.count
+    }
+    @revenue = SimBooking.sum(:total_price_rub)
+  end
+
+  def new_event
+    @event = Event.new(date: Date.tomorrow, kind: "track_day", status: "scheduled")
+    @tracks = Track.order(:name)
+  end
+
+  def create_event
+    @event = Event.new(event_params)
+    if @event.save
+      redirect_to admin_path, notice: "Событие «#{@event.title}» создано."
+    else
+      @tracks = Track.order(:name)
+      render :new_event, status: :unprocessable_entity
+    end
+  end
+
+  def edit_event
+    @tracks = Track.order(:name)
+  end
+
+  def update_event
+    if @event.update(event_params)
+      redirect_to admin_path, notice: "Событие «#{@event.title}» обновлено."
+    else
+      @tracks = Track.order(:name)
+      render :edit_event, status: :unprocessable_entity
+    end
+  end
+
+  def destroy_event
+    title = @event.title
+    @event.destroy
+    redirect_to admin_path, notice: "Событие «#{title}» удалено."
+  end
+
+  def update_user_role
+    if @user == current_user
+      return redirect_to admin_path, alert: "Нельзя изменить собственную роль."
+    end
+    role = params[:role].to_s
+    if User::ROLES.include?(role)
+      @user.update!(role: role)
+      redirect_to admin_path, notice: "Роль пользователя «#{@user.name}» изменена."
+    else
+      redirect_to admin_path, alert: "Неизвестная роль."
+    end
+  end
+
+  def block_user
+    if @user == current_user || @user.role == "admin"
+      return redirect_to admin_path, alert: "Администраторов блокировать нельзя."
+    end
+    @user.update!(blocked: true)
+    redirect_to admin_path, notice: "Пользователь «#{@user.name}» заблокирован."
+  end
+
+  def unblock_user
+    @user.update!(blocked: false)
+    redirect_to admin_path, notice: "Пользователь «#{@user.name}» разблокирован."
+  end
+
+  private
+
+  def set_event
+    @event = Event.find(params[:id])
+  end
+
+  def set_user
+    @user = User.find(params[:id])
+  end
+
+  def event_params
+    params.require(:event).permit(
+      :track_id, :title, :date, :kind, :status, :slots_total, :slots_booked,
+      :price_rub, :organizer, :source_url
+    )
   end
 end

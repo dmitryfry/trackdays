@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  ROLES = %w[admin pilot track_owner organizer seller spectator].freeze
+
   has_secure_password
 
   belongs_to :pilot, optional: true
@@ -8,7 +10,7 @@ class User < ApplicationRecord
 
   validates :name, presence: true
   validates :email, presence: true, uniqueness: { case_sensitive: false }, format: { with: URI::MailTo::EMAIL_REGEXP }
-  validates :role, inclusion: { in: %w[admin pilot track_owner organizer seller spectator] }
+  validates :role, inclusion: { in: ROLES }
 
   before_validation :normalize_email
 
