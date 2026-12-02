@@ -1,5 +1,5 @@
 [Unit]
-Description=Sync TrackDays external autodrome calendars
+Description=Daily sync of TrackDays external calendars and sim server statuses
 After=network.target
 
 [Service]
@@ -7,4 +7,4 @@ Type=oneshot
 WorkingDirectory=/home/difry/projects/trackdays
 Environment=RAILS_ENV=production
 EnvironmentFile=-/home/difry/projects/trackdays/.env.production
-ExecStart=/bin/bash -lc 'bundle exec rails events:sync'
+ExecStart=/bin/bash -lc 'bundle exec rails events:sync servers:poll'

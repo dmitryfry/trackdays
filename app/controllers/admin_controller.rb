@@ -95,6 +95,27 @@ class AdminController < ApplicationController
     redirect_to admin_path, notice: "Бронь #{@booking.customer_name} отменена."
   end
 
+  # Ручной опрос AC Server API прямо из админки
+  def poll_servers
+    AcServerStatusPoller.poll_all!
+    counts = SimServer.group(:status).count
+    redirect_to admin_path, notice: "Статусы сим-серверов обновлены: #{counts.map { |s, c| "#{s}=#{c}" }.join(', ')}"
+  end
+
+  # Fallback: ручное редактирование статуса, если опрос недоступен
+  def update_server
+    @server = SimServer.find(params[:id])
+    status = params[:status].to_s
+    if %w[online maintenance offline].include?(status)
+      attrs = { status: status }
+      attrs[:online_drivers] = params[:online_drivers].to_i if params[:online_drivers].present?
+      @server.update!(attrs)
+      redirect_to admin_path, notice: "Статус сервера «#{@server.name}» обновлён вручную."
+    else
+      redirect_to admin_path, alert: "Неизвестный статус сервера."
+    end
+  end
+
   # Воспроизводимый путь попадания кругов в БД: CSV-протокол сессии
   def import_laps
     session = TimingSession.find(params[:session_id])

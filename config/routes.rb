@@ -19,6 +19,8 @@ Rails.application.routes.draw do
   patch 'admin/bookings/:id/confirm', to: 'admin#confirm_booking', as: :admin_booking_confirm
   patch 'admin/bookings/:id/cancel', to: 'admin#cancel_booking', as: :admin_booking_cancel
   post 'admin/timing/import', to: 'admin#import_laps', as: :admin_timing_import
+  post 'admin/servers/poll', to: 'admin#poll_servers', as: :admin_servers_poll
+  patch 'admin/servers/:id', to: 'admin#update_server', as: :admin_server_update
 
   # Live Timing & Telemetry
   get 'timing', to: 'timing#index', as: :timing

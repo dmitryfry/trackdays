@@ -1,6 +1,9 @@
 class SimracingController < ApplicationController
   def servers
-    @servers = SimServer.where(status: ["online", "maintenance"]).order(online_drivers: :desc)
+    @servers = SimServer.order(
+      Arel.sql("CASE status WHEN 'online' THEN 0 WHEN 'maintenance' THEN 1 ELSE 2 END"),
+      online_drivers: :desc
+    )
     @tracks = Track.all
   end
 

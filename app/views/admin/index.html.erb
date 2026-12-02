@@ -107,6 +107,49 @@
     </div>
   </div>
 
+  <!-- Sim servers management -->
+  <div class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+      <h2 class="font-bold text-white">Сим-серверы AC</h2>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-500">опрос AC Server API + ручной fallback</span>
+        <%= button_to "Опросить серверы", admin_servers_poll_path, method: :post,
+              class: "text-xs px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-white" %>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left text-slate-300">
+        <thead class="text-xs text-slate-400 uppercase bg-slate-950/50">
+          <tr>
+            <th class="px-4 py-3">Сервер</th>
+            <th class="px-4 py-3">Адрес</th>
+            <th class="px-4 py-3">Трасса</th>
+            <th class="px-4 py-3">Онлайн</th>
+            <th class="px-4 py-3">Статус (ручной)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800">
+          <% SimServer.order(:name).each do |server| %>
+            <tr class="hover:bg-slate-800/50">
+              <td class="px-4 py-3 font-medium text-white"><%= server.name %></td>
+              <td class="px-4 py-3 font-mono text-xs"><%= server.server_ip %>:<%= server.http_port %></td>
+              <td class="px-4 py-3"><%= server.track_name %><%= " (#{server.track_config})" if server.track_config.present? %></td>
+              <td class="px-4 py-3"><%= server.online_drivers %>/<%= server.capacity %></td>
+              <td class="px-4 py-3">
+                <%= form_with url: admin_server_update_path(server), method: :patch, local: true, class: "flex items-center gap-2" do %>
+                  <%= select_tag :status, options_for_select([["online", "online"], ["maintenance", "maintenance"], ["offline", "offline"]], server.status),
+                        class: "bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200" %>
+                  <%= number_field_tag :online_drivers, server.online_drivers, min: 0, class: "bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 w-20" %>
+                  <button type="submit" class="text-xs px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-white">OK</button>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <!-- Timing protocol import -->
   <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
     <h2 class="font-bold text-white mb-1">Импорт протокола тайминга (CSV)</h2>
