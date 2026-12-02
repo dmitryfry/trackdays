@@ -8,6 +8,7 @@ class BookingControllerTest < ActionDispatch::IntegrationTest
       hourly_rate_rub: 1800,
       active: true
     )
+    @user = User.create!(name: "Бронирующий Пилот", email: "booking-user@example.com", password: "password123", role: "pilot")
   end
 
   test "should get booking page" do
@@ -17,7 +18,18 @@ class BookingControllerTest < ActionDispatch::IntegrationTest
     assert_select "h3", text: @slot.name
   end
 
-  test "should create booking" do
+  test "shows occupancy for selected date" do
+    SimBooking.create!(
+      simulator_slot: @slot, customer_name: "Занял Риг", customer_phone: "+79990000000",
+      booking_date: Date.tomorrow, time_slot: "12:00 - 14:00", duration_hours: 2
+    )
+    get booking_url, params: { date: Date.tomorrow }
+    assert_response :success
+    assert_select "span", text: /Занят/, minimum: 1
+    assert_select "div", text: /12:00 - 14:00/, minimum: 1
+  end
+
+  test "should create booking in pending status" do
     assert_difference("SimBooking.count") do
       post booking_url, params: {
         sim_booking: {
@@ -40,9 +52,46 @@ class BookingControllerTest < ActionDispatch::IntegrationTest
     assert_equal 2, booking.duration_hours
     assert_equal true, booking.with_instructor
     assert_equal (1800 * 2) + (1000 * 2), booking.total_price_rub
+    assert booking.pending?
   end
 
-  test "booking with email sends confirmation email" do
+  test "booking links to logged-in user" do
+    post login_url, params: { email: @user.email, password: "password123" }
+    post booking_url, params: {
+      sim_booking: {
+        simulator_slot_id: @slot.id,
+        customer_name: @user.name,
+        customer_phone: "+79991234567",
+        booking_date: Date.tomorrow,
+        time_slot: "16:00 - 18:00",
+        duration_hours: 2
+      }
+    }
+    assert_equal @user.id, SimBooking.last.user_id
+  end
+
+  test "overlapping booking is rejected with error message" do
+    SimBooking.create!(
+      simulator_slot: @slot, customer_name: "Первая Бронь", customer_phone: "+79990000001",
+      booking_date: Date.tomorrow, time_slot: "16:00 - 18:00", duration_hours: 2
+    )
+    assert_no_difference("SimBooking.count") do
+      post booking_url, params: {
+        sim_booking: {
+          simulator_slot_id: @slot.id,
+          customer_name: "Вторая Попытка",
+          customer_phone: "+79990000002",
+          booking_date: Date.tomorrow,
+          time_slot: "16:00 - 18:00",
+          duration_hours: 2
+        }
+      }
+    end
+    assert_response :unprocessable_entity
+    assert_select "li", text: /уже занят/
+  end
+
+  test "booking with email sends request received email" do
     perform_enqueued_jobs do
       post booking_url, params: {
         sim_booking: {
@@ -51,26 +100,38 @@ class BookingControllerTest < ActionDispatch::IntegrationTest
           customer_phone: "+79995556677",
           customer_email: "maria@example.com",
           booking_date: Date.tomorrow,
-          time_slot: "18:00 - 19:00"
+          time_slot: "18:00 - 20:00"
         }
       }
     end
-    mail = ActionMailer::Base.deliveries.find { |m| m.subject.include?("Бронь симулятора подтверждена") }
-    assert_not_nil mail, "письмо подтверждения должно отправляться"
+    mail = ActionMailer::Base.deliveries.find { |m| m.subject.include?("Заявка на бронирование принята") }
+    assert_not_nil mail, "письмо о принятой заявке должно отправляться"
     assert_equal ["maria@example.com"], mail.to
   end
 
-  test "booking without email does not enqueue confirmation email" do
-    assert_no_enqueued_emails do
-      post booking_url, params: {
-        sim_booking: {
-          simulator_slot_id: @slot.id,
-          customer_name: "Аноним",
-          customer_phone: "+79990001122",
-          booking_date: Date.tomorrow,
-          time_slot: "19:00 - 20:00"
-        }
-      }
-    end
+  test "user can cancel own upcoming booking" do
+    post login_url, params: { email: @user.email, password: "password123" }
+    booking = SimBooking.create!(
+      simulator_slot: @slot, customer_name: @user.name, customer_phone: "+79991234567",
+      booking_date: Date.tomorrow + 1, time_slot: "12:00 - 14:00", duration_hours: 2, user: @user
+    )
+
+    patch booking_cancel_url(booking)
+    assert_redirected_to profile_path
+    booking.reload
+    assert booking.cancelled?
+  end
+
+  test "user cannot cancel someone else's booking" do
+    post login_url, params: { email: @user.email, password: "password123" }
+    booking = SimBooking.create!(
+      simulator_slot: @slot, customer_name: "Другой Клиент", customer_phone: "+79991234567",
+      booking_date: Date.tomorrow + 1, time_slot: "12:00 - 14:00", duration_hours: 2
+    )
+
+    patch booking_cancel_url(booking)
+    assert_redirected_to profile_path
+    booking.reload
+    assert_not booking.cancelled?
   end
 end

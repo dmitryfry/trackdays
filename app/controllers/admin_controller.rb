@@ -6,6 +6,7 @@ class AdminController < ApplicationController
   def index
     @events = Event.includes(:track).order(:date)
     @users = User.order(:created_at)
+    @bookings = SimBooking.includes(:simulator_slot, :user).order(booking_date: :asc)
     @stats = {
       upcoming_events: Event.upcoming.count,
       pilots: Pilot.count,
@@ -14,7 +15,7 @@ class AdminController < ApplicationController
       listings: MarketListing.count,
       registrations: EventRegistration.active.count
     }
-    @revenue = SimBooking.sum(:total_price_rub)
+    @revenue = SimBooking.confirmed.sum(:total_price_rub)
   end
 
   def new_event
@@ -75,6 +76,23 @@ class AdminController < ApplicationController
   def unblock_user
     @user.update!(blocked: false)
     redirect_to admin_path, notice: "Пользователь «#{@user.name}» разблокирован."
+  end
+
+  def confirm_booking
+    @booking = SimBooking.find(params[:id])
+    if @booking.cancelled?
+      return redirect_to admin_path, alert: "Отменённую бронь подтверждать нельзя."
+    end
+    @booking.update!(status: "confirmed")
+    BookingMailer.confirmed(@booking).deliver_later if @booking.customer_email.present?
+    redirect_to admin_path, notice: "Бронь #{@booking.customer_name} подтверждена."
+  end
+
+  def cancel_booking
+    @booking = SimBooking.find(params[:id])
+    @booking.update!(status: "cancelled")
+    BookingMailer.cancellation(@booking).deliver_later if @booking.customer_email.present?
+    redirect_to admin_path, notice: "Бронь #{@booking.customer_name} отменена."
   end
 
   private

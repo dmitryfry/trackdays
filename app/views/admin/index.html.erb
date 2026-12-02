@@ -107,6 +107,64 @@
     </div>
   </div>
 
+  <!-- Sim bookings management -->
+  <div class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+    <div class="p-4 border-b border-slate-800">
+      <h2 class="font-bold text-white">Брони симуляторов</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left text-slate-300">
+        <thead class="text-xs text-slate-400 uppercase bg-slate-950/50">
+          <tr>
+            <th class="px-4 py-3">Клиент</th>
+            <th class="px-4 py-3">Симулятор</th>
+            <th class="px-4 py-3">Дата / время</th>
+            <th class="px-4 py-3">Сумма</th>
+            <th class="px-4 py-3">Статус</th>
+            <th class="px-4 py-3 text-right">Действия</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800">
+          <% if @bookings.any? %>
+            <% @bookings.each do |booking| %>
+              <tr class="hover:bg-slate-800/50">
+                <td class="px-4 py-3">
+                  <div class="font-medium text-white"><%= booking.customer_name %></div>
+                  <div class="text-[11px] text-slate-500"><%= booking.customer_email.presence || booking.customer_phone %></div>
+                </td>
+                <td class="px-4 py-3"><%= booking.simulator_slot&.name %></td>
+                <td class="px-4 py-3"><%= booking.booking_date.strftime('%d.%m.%Y') %> • <%= booking.time_slot %> (<%= booking.duration_hours %> ч)</td>
+                <td class="px-4 py-3 font-mono"><%= number_to_currency(booking.total_price_rub, unit: '₽', format: '%n %u', delimiter: ' ') %></td>
+                <td class="px-4 py-3">
+                  <% if booking.pending? %>
+                    <span class="text-xs font-bold uppercase text-amber-400">Ожидает</span>
+                  <% elsif booking.confirmed? %>
+                    <span class="text-xs font-bold uppercase text-emerald-500">Подтверждена</span>
+                  <% else %>
+                    <span class="text-xs font-bold uppercase text-slate-500">Отменена</span>
+                  <% end %>
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <div class="flex justify-end gap-2">
+                    <% if booking.pending? %>
+                      <%= button_to "Подтвердить", admin_booking_confirm_path(booking), method: :patch,
+                            class: "text-xs px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-white" %>
+                      <%= button_to "Отменить", admin_booking_cancel_path(booking), method: :patch,
+                            data: { turbo_confirm: "Отменить бронь «#{booking.customer_name}»?" },
+                            class: "text-xs px-3 py-1.5 bg-slate-800 hover:bg-red-600 rounded-lg text-white" %>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr><td colspan="6" class="px-4 py-4 text-center text-slate-400">Броней нет</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <!-- Events management -->
   <div class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
     <div class="p-4 border-b border-slate-800 flex items-center justify-between">

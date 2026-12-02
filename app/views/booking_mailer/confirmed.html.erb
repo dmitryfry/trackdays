@@ -1,0 +1,8 @@
+<h1 style="margin:0 0 16px;">Бронь подтверждена</h1>
+<p><strong><%= @booking.customer_name %></strong>, ваша бронь подтверждена! Ждём вас в клубе TrackDays.</p>
+<table cellpadding="6" style="border-collapse:collapse;">
+  <tr><td style="color:#64748b;">Симулятор</td><td><strong><%= @slot&.name %></strong></td></tr>
+  <tr><td style="color:#64748b;">Дата</td><td><%= @booking.booking_date.strftime('%d.%m.%Y') %></td></tr>
+  <tr><td style="color:#64748b;">Время</td><td><%= @booking.time_slot %> (<%= @booking.duration_hours %> ч)</td></tr>
+  <tr><td style="color:#64748b;">Итого</td><td><strong><%= @booking.total_price_rub %> ₽</strong> — оплата на стойке клуба</td></tr>
+</table>
