@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_02_090000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_02_093000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -91,6 +91,17 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_02_090000) do
     t.datetime "updated_at", null: false
     t.index ["article_id"], name: "index_comments_on_article_id"
     t.index ["user_id"], name: "index_comments_on_user_id"
+  end
+
+  create_table "event_registrations", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "event_id", null: false
+    t.string "status", default: "active", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_event_registrations_on_event_id"
+    t.index ["user_id", "event_id"], name: "idx_event_registrations_user_event", unique: true
+    t.index ["user_id"], name: "index_event_registrations_on_user_id"
   end
 
   create_table "events", force: :cascade do |t|
@@ -412,6 +423,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_02_090000) do
   add_foreign_key "championship_standings", "teams"
   add_foreign_key "comments", "articles"
   add_foreign_key "comments", "users"
+  add_foreign_key "event_registrations", "events"
+  add_foreign_key "event_registrations", "users"
   add_foreign_key "events", "tracks"
   add_foreign_key "garage_cars", "pilots"
   add_foreign_key "gps_dyno_runs", "pilots"

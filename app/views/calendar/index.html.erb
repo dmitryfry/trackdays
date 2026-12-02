@@ -48,7 +48,7 @@
                 <span class="flex items-center gap-1.5 font-mono">
                   <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                   <% if event.slots_total.to_i.positive? %>
-                    <%= event.slots_booked.to_i %> / <%= event.slots_total %> слотов занято
+                    <%= event.occupied_slots %> / <%= event.slots_total %> слотов занято
                   <% else %>
                     Места по запросу
                   <% end %>
@@ -65,27 +65,48 @@
                 <% end %>
               </div>
 
-              <% if event.source_url.present? %>
-                <a href="<%= event.source_url %>" target="_blank" rel="noopener noreferrer"
-                   class="btn-pill-primary inline-flex items-center gap-2 text-xs uppercase tracking-wider">
-                  <span>Регистрация</span>
-                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                </a>
+              <% if logged_in? %>
+                <% my_registration = @my_registrations[event.id] %>
+                <% if my_registration %>
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    <span>Вы записаны</span>
+                  </span>
+                  <%= button_to "Отменить", event_unregister_path(event), method: :delete,
+                        class: "text-xs text-slate-500 hover:text-red-500 underline transition-colors" %>
+                <% elsif !event.registration_open? %>
+                  <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-500">
+                    <span>Мест нет</span>
+                  </span>
+                <% else %>
+                  <%= button_to event_register_path(event), method: :post,
+                        class: "btn-pill-primary inline-flex items-center gap-2 text-xs uppercase tracking-wider cursor-pointer" do %>
+                    <span>Записаться</span>
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                  <% end %>
+                <% end %>
+                <% if event.source_url.present? %>
+                  <a href="<%= event.source_url %>" target="_blank" rel="noopener noreferrer"
+                     class="text-xs text-slate-500 hover:text-cyan-500 underline transition-colors">
+                    Сайт организатора
+                  </a>
+                <% end %>
               <% else %>
-                <button class="btn-pill-primary inline-flex items-center gap-2 text-xs uppercase tracking-wider">
-                  <span>Регистрация</span>
+                <%= link_to login_path,
+                      class: "btn-pill-primary inline-flex items-center gap-2 text-xs uppercase tracking-wider" do %>
+                  <span>Записаться</span>
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                </button>
+                <% end %>
               <% end %>
             </div>
           </div>
-          
+
           <!-- Progress Bar for slots -->
           <% if event.slots_total.to_i.positive? %>
             <div class="mt-4 w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
               <div
                 class="bg-gradient-to-r from-racing-red to-orange-500 h-1.5 rounded-full"
-                style="width: <%= [((event.slots_booked.to_f / event.slots_total * 100)), 100].min %>%"
+                style="width: <%= [((event.occupied_slots.to_f / event.slots_total * 100)), 100].min %>%"
               ></div>
             </div>
           <% end %>

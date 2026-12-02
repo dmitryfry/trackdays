@@ -36,6 +36,38 @@
     </div>
   <% end %>
 
+  <% my_registrations = current_user.event_registrations.active.includes(event: :track).sort_by { |r| r.event.date || Date.new(9999, 12, 31) } %>
+  <% if my_registrations.any? %>
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-sm font-bold text-white">Мои записи на трек-дни</h2>
+      </div>
+      <div class="space-y-2">
+        <% my_registrations.each do |registration| %>
+          <% ev = registration.event %>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-lg px-4 py-3">
+            <div>
+              <div class="text-sm font-semibold text-white">
+                <%= link_to ev.title.presence || (ev.track&.name ? "Трек-день: #{ev.track.name}" : "Трек-день"), calendar_path, class: "hover:underline" %>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">
+                <% if ev.date.present? %>
+                  <%= ev.date.strftime("%d.%m.%Y") %>
+                  <% if ev.track.present? %> • <%= ev.track.name %><% end %>
+                  <% if ev.price_rub.present? %> • <%= number_to_currency(ev.price_rub, unit: '₽', format: '%n %u', delimiter: ' ') %><% end %>
+                <% else %>
+                  Дата уточняется<% if ev.track.present? %> • <%= ev.track.name %><% end %>
+                <% end %>
+              </div>
+            </div>
+            <%= button_to "Отменить запись", event_unregister_path(ev), method: :delete,
+                  class: "text-xs text-slate-400 hover:text-red-500 underline transition-colors" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
   <div class="space-y-4">
     <div class="flex justify-between items-center">
       <h2 class="text-xl font-bold text-white">Мои статьи и отчеты</h2>
