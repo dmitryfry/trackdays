@@ -7,6 +7,7 @@ class BookingController < ApplicationController
   def create
     @booking = SimBooking.new(booking_params)
     if @booking.save
+      BookingMailer.confirmation(@booking).deliver_later if @booking.customer_email.present?
       redirect_to booking_path, notice: "Ваша бронь симулятора успешно подтверждена! Ждем вас в клубе."
     else
       @slots = SimulatorSlot.active
