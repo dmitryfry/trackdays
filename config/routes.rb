@@ -58,6 +58,16 @@ Rails.application.routes.draw do
   get 'register', to: 'users#new', as: :register
   post 'users', to: 'users#create'
   get 'profile', to: 'users#show', as: :profile
+  get 'profile/edit', to: 'users#edit', as: :edit_profile
+  patch 'profile', to: 'users#update', as: :profile_update
+  get 'profile/password', to: 'users#edit_password', as: :edit_profile_password
+  patch 'profile/password', to: 'users#update_password', as: :profile_password_update
+
+  # Password recovery
+  get 'password/new', to: 'password_resets#new', as: :new_password_reset
+  post 'password', to: 'password_resets#create', as: :password_reset
+  get 'password/:token/edit', to: 'password_resets#edit', as: :edit_password_reset
+  patch 'password/:token', to: 'password_resets#update', as: :password_reset_update
 
   # Community Blogs & Articles
   get 'blogs', to: 'blogs#index', as: :blogs
