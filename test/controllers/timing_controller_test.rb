@@ -45,4 +45,32 @@ class TimingControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, json["results"].length
     assert_equal "Иван Тестов", json["results"].first["pilot_name"]
   end
+
+  test "index shows live badge only when live sessions exist" do
+    get timing_url
+    assert_response :success
+    assert_select "span", text: /В эфире: 1/
+
+    @timing_session.update!(status: "finished")
+    get timing_url
+    assert_response :success
+    assert_select "span", text: /В эфире/, count: 0
+  end
+
+  test "live session page includes polling client" do
+    get timing_session_url(@timing_session)
+    assert_response :success
+    assert_select "#live-board"
+    assert response.body.include?("live_feed"), "JS-клиент должен опрашивать live_feed"
+    assert response.body.include?("setInterval(poll, 6000)")
+  end
+
+  test "finished session page has no polling client or live indicator" do
+    @timing_session.update!(status: "finished")
+    get timing_session_url(@timing_session)
+    assert_response :success
+    assert_not response.body.include?("setInterval(poll"), "не-live сессия не должна опрашивать фид"
+    assert_not response.body.include?("Автообновление активно")
+    assert_select "#live-status", count: 0
+  end
 end

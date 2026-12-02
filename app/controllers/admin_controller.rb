@@ -95,6 +95,17 @@ class AdminController < ApplicationController
     redirect_to admin_path, notice: "Бронь #{@booking.customer_name} отменена."
   end
 
+  # Воспроизводимый путь попадания кругов в БД: CSV-протокол сессии
+  def import_laps
+    session = TimingSession.find(params[:session_id])
+    content = params[:protocol_file].read
+    result = TimingProtocolImporter.import(session, content)
+    redirect_to timing_session_path(session),
+                notice: "Импортировано кругов: #{result.imported}, пропущено: #{result.skipped}, новых пилотов: #{result.created_pilots}"
+  rescue StandardError => e
+    redirect_to admin_path, alert: "Ошибка импорта протокола: #{e.message}"
+  end
+
   private
 
   def set_event

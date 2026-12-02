@@ -39,12 +39,15 @@
   <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm dark:shadow-2xl">
     <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50/70 dark:bg-slate-950/40">
       <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-300 uppercase tracking-wider font-mono">Таблица времен и сектора</h2>
-      <span class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-mono">
-        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        Автообновление активно
-      </span>
+      <% if @session.status == "live" %>
+        <span id="live-status" class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-mono">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="live-status-text">Live — автообновление каждые 6 с</span>
+        </span>
+      <% end %>
     </div>
 
+    <div id="live-board">
     <!-- Mobile Card View for Laps (md:hidden) -->
     <div class="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
       <% leader_time = @lap_results.first&.lap_time %>
@@ -163,6 +166,7 @@
         </tbody>
       </table>
     </div>
+    </div><!-- /live-board -->
   </div>
 
   <!-- Legend -->
@@ -181,3 +185,46 @@
     </div>
   </div>
 </div>
+
+<% if @session.status == "live" %>
+<script>
+  (function () {
+    const feedUrl = "/timing/<%= @session.id %>/live_feed";
+    let lastSignature = null;
+    const statusText = document.getElementById("live-status-text");
+
+    async function poll() {
+      try {
+        const res = await fetch(feedUrl, { headers: { "Accept": "application/json" } });
+        if (!res.ok) return;
+        const data = await res.json();
+        // Сессия завершилась — один раз перезагружаем, чтобы снять live-индикаторы
+        if (data.status !== "live") {
+          window.location.reload();
+          return;
+        }
+        const signature = JSON.stringify(data.results.map(r => [r.id, r.lap_time, r.s1, r.s2, r.s3, r.top_speed, r.gap, r.is_valid]));
+        if (signature === lastSignature) return;
+        lastSignature = signature;
+
+        // Забираем свежий HTML текущей страницы и подменяем только таблицу
+        const page = await fetch(window.location.href, { headers: { "Accept": "text/html" } });
+        if (!page.ok) return;
+        const html = await page.text();
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const fresh = doc.querySelector("#live-board");
+        const current = document.querySelector("#live-board");
+        if (fresh && current) {
+          current.innerHTML = fresh.innerHTML;
+          if (statusText) statusText.textContent = "Обновлено " + new Date().toLocaleTimeString("ru-RU");
+        }
+      } catch (e) {
+        // сеть недоступна — повторим на следующем тике
+      }
+    }
+
+    poll();
+    setInterval(poll, 6000);
+  })();
+</script>
+<% end %>

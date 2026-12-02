@@ -107,6 +107,17 @@
     </div>
   </div>
 
+  <!-- Timing protocol import -->
+  <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+    <h2 class="font-bold text-white mb-1">Импорт протокола тайминга (CSV)</h2>
+    <p class="text-[11px] text-slate-500 mb-4">Формат: pilot_name;car;lap_number;lap_time;sector_1;sector_2;sector_3;top_speed;is_valid (время в секундах). Пилоты сопоставляются по имени, при отсутствии создаются; повторный импорт не дублирует круги.</p>
+    <%= form_with url: admin_timing_import_path, local: true, multipart: true, class: "flex flex-wrap items-center gap-3" do %>
+      <%= select_tag :session_id, options_from_collection_for_select(TimingSession.includes(:track).order(started_at: :desc), :id, :name), prompt: "— выберите сессию —", required: true, class: "bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200" %>
+      <%= file_field_tag :protocol_file, accept: ".csv,.txt", required: true, class: "text-sm text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-red-600 file:text-white hover:file:bg-red-700" %>
+      <%= submit_tag "Импортировать", class: "px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm rounded-lg font-medium cursor-pointer" %>
+    <% end %>
+  </div>
+
   <!-- Sim bookings management -->
   <div class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
     <div class="p-4 border-b border-slate-800">
