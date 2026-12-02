@@ -91,7 +91,11 @@
     <% @cars.each do |car| %>
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-2xl overflow-hidden shadow-sm dark:shadow-none hover:shadow-lg transition-all flex flex-col group hover:-translate-y-1">
         <div class="relative h-48 bg-slate-100 dark:bg-slate-950 overflow-hidden">
-          <img src="<%= car.image_url.presence || 'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=800&q=80' %>" alt="<%= car.display_name %>" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+          <% if car.image_src.present? %>
+            <%= image_tag car.image_src, alt: car.display_name, class: "w-full h-full object-cover group-hover:scale-105 transition duration-300" %>
+          <% else %>
+            <div class="w-full h-full min-h-[160px] bg-slate-800 flex items-center justify-center text-slate-500 text-xs">Без фото</div>
+          <% end %>
           <div class="absolute top-3 left-3 flex gap-2">
             <span class="px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur text-xs font-mono font-bold text-white border border-white/10">
               <%= car.car_class %>

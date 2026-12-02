@@ -209,3 +209,47 @@ class MarketManagementTest < ActionDispatch::IntegrationTest
     assert_equal @owner.id, listing.user_id
   end
 end
+
+class MarketImageUploadTest < ActionDispatch::IntegrationTest
+  setup do
+    @category = MarketCategory.create!(name: "Лоты с фото", slug: "photo-lots-test")
+    @owner = User.create!(name: "Загрузчик Лотов", email: "lot-upload@example.com", password: "password123", role: "pilot")
+  end
+
+  test "user uploads photo when creating listing" do
+    post login_url, params: { email: @owner.email, password: "password123" }
+    post market_path, params: {
+      market_listing: {
+        market_category_id: @category.id,
+        deal_type: "sale",
+        title: "Лот с загруженным фото",
+        description: "Фото прикреплено файлом",
+        city: "Москва",
+        contact_name: "Загрузчик Лотов",
+        image: fixture_file_upload("test_image.png", "image/png")
+      }
+    }
+    assert_redirected_to market_listing_path(MarketListing.last)
+
+    listing = MarketListing.find_by(title: "Лот с загруженным фото")
+    assert listing.image.attached?
+    assert_equal "image/png", listing.image.blob.content_type
+  end
+
+  test "listing with invalid image file is rejected" do
+    post login_url, params: { email: @owner.email, password: "password123" }
+    post market_path, params: {
+      market_listing: {
+        market_category_id: @category.id,
+        deal_type: "sale",
+        title: "Лот с битым файлом",
+        description: "Текст вместо изображения",
+        city: "Москва",
+        contact_name: "Загрузчик Лотов",
+        image: fixture_file_upload("not_an_image.txt", "text/plain")
+      }
+    }
+    assert_response :unprocessable_entity
+    assert_nil MarketListing.find_by(title: "Лот с битым файлом")
+  end
+end

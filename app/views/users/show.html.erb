@@ -1,8 +1,12 @@
 <div class="max-w-4xl mx-auto space-y-8">
   <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
     <div class="flex items-center gap-5">
-      <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-red-600 to-amber-600 flex items-center justify-center text-white text-3xl font-black shadow-lg">
-        <%= @user.name.first %>
+      <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-red-600 to-amber-600 flex items-center justify-center text-white text-3xl font-black shadow-lg overflow-hidden">
+        <% if @user.avatar_src.present? %>
+          <%= image_tag @user.avatar_src, alt: @user.name, class: "w-full h-full object-cover" %>
+        <% else %>
+          <%= @user.name.first %>
+        <% end %>
       </div>
       <div>
         <div class="flex items-center gap-2">
