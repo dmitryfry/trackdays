@@ -1,0 +1,11 @@
+<h1 style="margin:0 0 16px;">Вы записаны на трек-день</h1>
+<p><strong><%= @user.name %></strong>, ваша запись подтверждена!</p>
+<table cellpadding="6" style="border-collapse:collapse;">
+  <tr><td style="color:#64748b;">Событие</td><td><strong><%= @event.title %></strong></td></tr>
+  <tr><td style="color:#64748b;">Автодром</td><td><%= @event.track&.name %></td></tr>
+  <tr><td style="color:#64748b;">Дата</td><td><%= @event.date ? @event.date.strftime('%d.%m.%Y') : "уточняется" %></td></tr>
+  <% if @event.price_rub.present? %>
+    <tr><td style="color:#64748b;">Стоимость участия</td><td><%= @event.price_rub %> ₽</td></tr>
+  <% end %>
+</table>
+<p style="color:#64748b;">Подробности и регламент — в календаре трек-дней на сайте.</p>

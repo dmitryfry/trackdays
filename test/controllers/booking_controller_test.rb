@@ -41,4 +41,36 @@ class BookingControllerTest < ActionDispatch::IntegrationTest
     assert_equal true, booking.with_instructor
     assert_equal (1800 * 2) + (1000 * 2), booking.total_price_rub
   end
+
+  test "booking with email sends confirmation email" do
+    perform_enqueued_jobs do
+      post booking_url, params: {
+        sim_booking: {
+          simulator_slot_id: @slot.id,
+          customer_name: "Мария Смирнова",
+          customer_phone: "+79995556677",
+          customer_email: "maria@example.com",
+          booking_date: Date.tomorrow,
+          time_slot: "18:00 - 19:00"
+        }
+      }
+    end
+    mail = ActionMailer::Base.deliveries.find { |m| m.subject.include?("Бронь симулятора подтверждена") }
+    assert_not_nil mail, "письмо подтверждения должно отправляться"
+    assert_equal ["maria@example.com"], mail.to
+  end
+
+  test "booking without email does not enqueue confirmation email" do
+    assert_no_enqueued_emails do
+      post booking_url, params: {
+        sim_booking: {
+          simulator_slot_id: @slot.id,
+          customer_name: "Аноним",
+          customer_phone: "+79990001122",
+          booking_date: Date.tomorrow,
+          time_slot: "19:00 - 20:00"
+        }
+      }
+    end
+  end
 end
