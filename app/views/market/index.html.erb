@@ -69,7 +69,8 @@
   <% if @listings.any? %>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <% @listings.each do |listing| %>
-        <%= link_to market_listing_path(listing), class: "group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-lg transition-all flex flex-col hover:-translate-y-1" do %>
+        <div class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-lg transition-all flex flex-col hover:-translate-y-1 <%= listing.status == 'active' ? '' : 'opacity-60' %>">
+          <%= link_to market_listing_path(listing), class: "flex flex-col flex-1" do %>
           <!-- Image Container -->
           <div class="relative h-48 bg-slate-100 dark:bg-slate-950 overflow-hidden">
             <% if listing.image_url.present? %>
@@ -100,6 +101,11 @@
                 Гараж проверен
               </div>
             <% end %>
+            <% if listing.status != "active" %>
+              <div class="absolute bottom-3 right-3 bg-slate-950/90 text-slate-200 text-xs px-2.5 py-0.5 rounded-full flex items-center gap-1 backdrop-blur-sm font-bold uppercase <%= listing.status == 'sold' ? 'text-emerald-400 border border-emerald-500/40' : 'text-slate-300 border border-slate-500/40' %>">
+                <%= listing.status_label %>
+              </div>
+            <% end %>
           </div>
 
           <!-- Content -->
@@ -127,7 +133,23 @@
               <span class="font-mono text-[11px]"><%= l(listing.created_at.to_date, format: :short) rescue listing.created_at.strftime("%d.%m.%Y") %></span>
             </div>
           </div>
-        <% end %>
+          <% end %>
+
+          <% if listing.manageable_by?(current_user) %>
+            <div class="px-5 pb-4 flex items-center gap-2 border-t border-slate-100 dark:border-slate-800/80 pt-3">
+              <%= link_to "Редактировать", edit_market_listing_path(listing), class: "text-[11px] px-2.5 py-1.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg font-semibold transition-colors" %>
+              <% if listing.status == "active" %>
+                <%= button_to "Продано", market_listing_status_path(listing), params: { status: "sold" }, method: :patch,
+                      class: "text-[11px] px-2.5 py-1.5 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 rounded-lg font-semibold transition-colors" %>
+                <%= button_to "Снять", market_listing_status_path(listing), params: { status: "paused" }, method: :patch,
+                      class: "text-[11px] px-2.5 py-1.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 rounded-lg font-semibold transition-colors" %>
+              <% else %>
+                <%= button_to "Вернуть в каталог", market_listing_status_path(listing), params: { status: "active" }, method: :patch,
+                      class: "text-[11px] px-2.5 py-1.5 bg-cyan-600/10 hover:bg-cyan-600/20 text-cyan-600 dark:text-cyan-400 rounded-lg font-semibold transition-colors" %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
       <% end %>
     </div>
   <% else %>

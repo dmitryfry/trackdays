@@ -57,6 +57,10 @@ Rails.application.routes.draw do
   get 'market/new', to: 'market#new', as: :new_market_listing
   post 'market', to: 'market#create'
   get 'market/:id', to: 'market#show', as: :market_listing
+  get 'market/:id/edit', to: 'market#edit', as: :edit_market_listing
+  patch 'market/:id', to: 'market#update', as: :market_listing_update
+  delete 'market/:id', to: 'market#destroy', as: :market_listing_destroy
+  patch 'market/:id/status', to: 'market#update_status', as: :market_listing_status
 
   # Simracing & AC Integration
   get 'virtual/servers', to: 'simracing#servers', as: :sim_servers
