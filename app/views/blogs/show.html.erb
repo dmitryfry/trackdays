@@ -42,9 +42,9 @@
     </div>
   </div>
 
-  <% if @article.cover_image_url.present? %>
+  <% if @article.image_src.present? %>
     <div class="rounded-2xl overflow-hidden border border-slate-800 max-h-96">
-      <%= image_tag @article.cover_image_url, class: "w-full h-full object-cover", alt: @article.title %>
+      <%= image_tag @article.image_src, class: "w-full h-full object-cover", alt: @article.title %>
     </div>
   <% end %>
 

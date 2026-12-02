@@ -10,6 +10,9 @@ class User < ApplicationRecord
   has_many :sim_bookings, dependent: :destroy
   has_many :market_listings, dependent: :nullify
 
+  has_one_attached :avatar
+  validate :validate_avatar_attachment
+
   validates :name, presence: true
   validates :email, presence: true, uniqueness: { case_sensitive: false }, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :role, inclusion: { in: ROLES }
@@ -46,7 +49,26 @@ class User < ApplicationRecord
     update!(reset_digest: nil, reset_sent_at: nil)
   end
 
+  def avatar_src
+    if avatar.attached?
+      Rails.application.routes.url_helpers.rails_blob_path(avatar, only_path: true)
+    else
+      avatar_url.presence
+    end
+  end
+
   private
+
+  def validate_avatar_attachment
+    blob = avatar.attachment&.blob
+    return if blob.nil?
+    unless ImageAttachable::ALLOWED_IMAGE_TYPES.include?(blob.content_type)
+      errors.add(:avatar, "допустимы только JPEG, PNG, WebP или GIF")
+    end
+    if blob.byte_size > ImageAttachable::MAX_IMAGE_SIZE
+      errors.add(:avatar, "не должен превышать 5 МБ")
+    end
+  end
 
   def normalize_email
     self.email = email.to_s.strip.downcase

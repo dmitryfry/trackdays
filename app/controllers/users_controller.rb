@@ -57,7 +57,7 @@ class UsersController < ApplicationController
   end
 
   def profile_params
-    params.require(:user).permit(:name, :telegram_username, :bio, :avatar_url)
+    params.require(:user).permit(:name, :telegram_username, :bio, :avatar_url, :avatar)
   end
 
   def password_params

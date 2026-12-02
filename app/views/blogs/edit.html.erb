@@ -31,6 +31,12 @@
     </div>
 
     <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1.5">Обложка — файл (JPEG/PNG/WebP до 5 МБ)</label>
+      <%= f.file_field :image, accept: "image/jpeg,image/png,image/webp,image/gif", class: "w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-red-600 file:text-white hover:file:bg-red-700" %>
+      <p class="text-[11px] text-slate-500 mt-1">Загруженный файл имеет приоритет над URL-обложкой.</p>
+    </div>
+
+    <div>
       <label class="block text-xs font-semibold text-slate-300 mb-1.5">Краткое описание (лид статьи)</label>
       <%= f.text_area :summary, rows: 2, class: "w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500" %>
     </div>

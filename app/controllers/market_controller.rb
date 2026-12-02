@@ -111,7 +111,8 @@ class MarketController < ApplicationController
       :contact_name,
       :contact_phone,
       :contact_telegram,
-      :image_url
+      :image_url,
+      :image
     )
   end
 end

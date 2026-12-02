@@ -1,4 +1,5 @@
 class GarageCar < ApplicationRecord
+  include ImageAttachable
   belongs_to :pilot, optional: true
   has_many :logbook_entries, dependent: :destroy
   has_many :market_listings, dependent: :nullify

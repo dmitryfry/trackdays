@@ -1,4 +1,6 @@
 class Article < ApplicationRecord
+  include ImageAttachable
+  self.image_fallback_attribute = :cover_image_url
   belongs_to :user
   has_many :comments, -> { order(created_at: :asc) }, dependent: :destroy
   has_many :article_likes, dependent: :destroy

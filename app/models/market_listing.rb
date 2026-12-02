@@ -1,4 +1,5 @@
 class MarketListing < ApplicationRecord
+  include ImageAttachable
   DEAL_TYPES = %w[sale rent want].freeze
   STATUSES = %w[active paused sold].freeze
   PRICE_PERIODS = %w[per_day per_trackday per_stage].freeze

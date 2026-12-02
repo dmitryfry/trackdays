@@ -115,7 +115,7 @@ class BlogsController < ApplicationController
   end
 
   def article_params
-    params.require(:article).permit(:title, :category, :summary, :content, :cover_image_url)
+    params.require(:article).permit(:title, :category, :summary, :content, :cover_image_url, :cover_image)
   end
 
   def comment_params

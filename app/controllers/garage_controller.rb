@@ -56,7 +56,7 @@ class GarageController < ApplicationController
   private
 
   def garage_car_params
-    params.require(:garage_car).permit(:pilot_id, :make, :model, :year, :car_class, :mass_kg, :power_hp, :drivetrain, :specs, :image_url, :for_rent)
+    params.require(:garage_car).permit(:pilot_id, :make, :model, :year, :car_class, :mass_kg, :power_hp, :drivetrain, :specs, :image_url, :image, :for_rent)
   end
 
   def logbook_entry_params
