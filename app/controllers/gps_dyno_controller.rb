@@ -1,14 +1,22 @@
 class GpsDynoController < ApplicationController
+  before_action :require_user, only: [:new, :create]
+
   def index
-    @runs = GpsDynoRun.includes(:pilot).top_power.limit(20)
+    if params[:demo] == "1"
+      @runs = GpsDynoRun.includes(:pilot).demo.top_power.limit(20)
+      @showing_demo = true
+    else
+      @runs = GpsDynoRun.includes(:pilot).real.top_power.limit(20)
+    end
   end
 
   def show
-    @run = GpsDynoRun.includes(:pilot).find(params[:id])
+    @run = GpsDynoRun.includes(:pilot, :garage_car).find(params[:id])
   end
 
   def new
     @run = GpsDynoRun.new(car_mass_kg: 1450)
+    @garage_cars = current_user_pilot_cars
   end
 
   def create
@@ -22,8 +30,9 @@ class GpsDynoController < ApplicationController
       filename = params[:log_file].original_filename
     end
 
-    # Fallback to simulated 100-200 km/h pull if no file or parsing failed
-    if points.empty?
+    # Симулированный 100-200 замер без CSV — помечаем как демо
+    is_demo = points.empty?
+    if is_demo
       t_start = 0.0
       (100..200).step(5).each_with_index do |spd, idx|
         # Simulated sports car pull ~8-9s from 100 to 200
@@ -46,13 +55,28 @@ class GpsDynoController < ApplicationController
       run_date: Date.current,
       chart_data: calc[:chart],
       source_file_name: filename,
-      pilot: Pilot.first
+      pilot: current_user.pilot,
+      garage_car: owned_garage_car(params[:garage_car_id]),
+      is_demo: is_demo
     )
 
     if @run.save
       redirect_to gps_dyno_run_path(@run), notice: "Замер мощности успешно рассчитан!"
     else
+      @garage_cars = current_user_pilot_cars
       render :new, status: :unprocessable_entity
     end
+  end
+
+  private
+
+  # Машины гаража, привязанные к пилоту текущего пользователя
+  def current_user_pilot_cars
+    @current_user_pilot_cars ||= current_user.pilot ? current_user.pilot.garage_cars : GarageCar.none
+  end
+
+  def owned_garage_car(garage_car_id)
+    return nil if garage_car_id.blank?
+    current_user_pilot_cars.find_by(id: garage_car_id)
   end
 end
