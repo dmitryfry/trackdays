@@ -81,6 +81,17 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_equal "https://example.com/avatar.png", @second_user.avatar_url
   end
 
+  test "profile shows my event registrations block" do
+    post login_url, params: { email: @second_user.email, password: "password123" }
+    event = events(:one)
+    EventRegistration.create!(user: @second_user, event: event)
+
+    get profile_url
+    assert_response :success
+    assert_select "h2", text: /Мои записи на трек-дни/
+    assert_match event.title, response.body
+  end
+
   test "password change requires current password" do
     post login_url, params: { email: @second_user.email, password: "password123" }
 

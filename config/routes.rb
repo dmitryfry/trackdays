@@ -12,6 +12,10 @@ Rails.application.routes.draw do
   get 'timing/:id', to: 'timing#show', as: :timing_session
   get 'timing/:id/live_feed', to: 'timing#live_feed'
 
+  # Event registration (internal, Redmine #160)
+  post 'events/:id/register', to: 'event_registrations#create', as: :event_register
+  delete 'events/:id/register', to: 'event_registrations#destroy', as: :event_unregister
+
   # GPSDyno
   get 'power', to: 'gps_dyno#index', as: :power
   get 'power/new', to: 'gps_dyno#new', as: :new_gps_dyno
