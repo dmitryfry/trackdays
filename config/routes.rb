@@ -1,6 +1,11 @@
 Rails.application.routes.draw do
   root "home#index"
-  
+
+  # Static pages
+  get 'rules', to: 'pages#rules', as: :rules
+  get 'safety', to: 'pages#safety', as: :safety
+  get 'contacts', to: 'pages#contacts', as: :contacts
+
   get 'calendar', to: 'calendar#index', as: :calendar
   get 'tracks', to: 'tracks#index', as: :tracks
   get 'results', to: 'results#index', as: :results
