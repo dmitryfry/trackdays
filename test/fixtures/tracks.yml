@@ -1,19 +1,19 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  name: MyString
-  location: MyString
-  length_km: 9.99
-  turns: 1
-  difficulty: MyString
-  image_url: MyString
-  description: MyText
+  name: Test Ring One
+  location: Test Location One
+  length_km: 3.5
+  turns: 12
+  difficulty: Любитель
+  image_url: https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800
+  description: Test track one description
 
 two:
-  name: MyString
-  location: MyString
-  length_km: 9.99
-  turns: 1
-  difficulty: MyString
-  image_url: MyString
-  description: MyText
+  name: Test Ring Two
+  location: Test Location Two
+  length_km: 4.2
+  turns: 14
+  difficulty: Профи
+  image_url: https://images.unsplash.com/photo-1541348263662-e0c8de4259ba?auto=format&fit=crop&w=800
+  description: Test track two description
