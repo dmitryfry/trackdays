@@ -91,7 +91,13 @@ Rails.application.routes.draw do
   get 'blogs/new', to: 'blogs#new', as: :new_blog_post
   post 'blogs', to: 'blogs#create'
   get 'blogs/:slug', to: 'blogs#show', as: :blog_post
+  get 'blogs/:slug/edit', to: 'blogs#edit', as: :edit_blog_post
+  patch 'blogs/:slug', to: 'blogs#update', as: :blog_post_update
+  delete 'blogs/:slug', to: 'blogs#destroy', as: :blog_post_destroy
   post 'blogs/:slug/comments', to: 'blogs#create_comment', as: :blog_post_comments
+  post 'blogs/:slug/like', to: 'blogs#toggle_like', as: :blog_post_like
+  patch 'comments/:id', to: 'blogs#update_comment', as: :article_comment_update
+  delete 'comments/:id', to: 'blogs#destroy_comment', as: :article_comment_destroy
 
   # News & Media
   get 'news', to: 'media#news', as: :news

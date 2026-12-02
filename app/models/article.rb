@@ -1,6 +1,7 @@
 class Article < ApplicationRecord
   belongs_to :user
   has_many :comments, -> { order(created_at: :asc) }, dependent: :destroy
+  has_many :article_likes, dependent: :destroy
 
   validates :title, :content, :category, presence: true
   validates :category, inclusion: { in: %w[report guide setup news review] }
@@ -10,6 +11,20 @@ class Article < ApplicationRecord
 
   scope :published, -> { where(published: true).order(created_at: :desc) }
   scope :by_category, ->(cat) { where(category: cat) if cat.present? }
+
+  def liked_by?(user)
+    return false if user.nil?
+    article_likes.exists?(user_id: user.id)
+  end
+
+  def editable_by?(user)
+    return false if user.nil?
+    user_id == user.id || user.role == "admin"
+  end
+
+  def sync_likes_count!
+    update_column(:likes_count, article_likes.count)
+  end
 
   def category_title
     case category

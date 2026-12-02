@@ -10,9 +10,19 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_02_100000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_02_102000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
+
+  create_table "article_likes", force: :cascade do |t|
+    t.bigint "article_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["article_id", "user_id"], name: "idx_article_likes_article_user", unique: true
+    t.index ["article_id"], name: "index_article_likes_on_article_id"
+    t.index ["user_id"], name: "index_article_likes_on_user_id"
+  end
 
   create_table "articles", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -417,6 +427,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_02_100000) do
     t.index ["pilot_id"], name: "index_users_on_pilot_id"
   end
 
+  add_foreign_key "article_likes", "articles"
+  add_foreign_key "article_likes", "users"
   add_foreign_key "articles", "users"
   add_foreign_key "championship_seasons", "championships"
   add_foreign_key "championship_stages", "championship_seasons"
