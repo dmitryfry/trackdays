@@ -137,6 +137,49 @@ class AdminControllerTest < ActionDispatch::IntegrationTest
     assert_not @pilot.blocked?
   end
 
+  test "admin confirms pending booking and customer receives email" do
+    slot = SimulatorSlot.create!(name: "Риг подтверждения", specs: "DD2", hourly_rate_rub: 1500)
+    booking = SimBooking.create!(
+      simulator_slot: slot,
+      customer_name: "Ожидающий Клиент",
+      customer_phone: "+79990001122",
+      customer_email: "waiting@example.com",
+      booking_date: Date.tomorrow + 2,
+      time_slot: "12:00 - 14:00",
+      duration_hours: 2
+    )
+    login_as(@admin)
+
+    patch admin_booking_confirm_url(booking), params: {}
+    assert_redirected_to admin_path
+    booking.reload
+    assert booking.confirmed?
+
+    perform_enqueued_jobs
+    mail = ActionMailer::Base.deliveries.find { |m| m.subject.include?("Бронь подтверждена") }
+    assert_not_nil mail, "письмо о подтверждении должно отправляться"
+    assert_equal ["waiting@example.com"], mail.to
+  end
+
+  test "admin cancels booking" do
+    slot = SimulatorSlot.create!(name: "Риг отмены", specs: "DD2", hourly_rate_rub: 1500)
+    booking = SimBooking.create!(
+      simulator_slot: slot,
+      customer_name: "Отменяемый Клиент",
+      customer_phone: "+79990001122",
+      customer_email: "cancelme@example.com",
+      booking_date: Date.tomorrow + 2,
+      time_slot: "12:00 - 14:00",
+      duration_hours: 2
+    )
+    login_as(@admin)
+
+    patch admin_booking_cancel_url(booking), params: {}
+    assert_redirected_to admin_path
+    booking.reload
+    assert booking.cancelled?
+  end
+
   test "admin cannot block admins" do
     @admin2 = User.create!(name: "Второй Админ", email: "admin2-suite@example.com", password: "password123", role: "admin")
     login_as(@admin)

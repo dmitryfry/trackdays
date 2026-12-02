@@ -36,6 +36,37 @@
     </div>
   <% end %>
 
+  <% my_bookings = current_user.sim_bookings.order(booking_date: :asc).where.not(status: "cancelled") %>
+  <% if my_bookings.any? %>
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+      <h2 class="text-sm font-bold text-white mb-3">Мои брони симуляторов</h2>
+      <div class="space-y-2">
+        <% my_bookings.each do |booking| %>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-lg px-4 py-3">
+            <div>
+              <div class="text-sm font-semibold text-white"><%= booking.simulator_slot&.name %></div>
+              <div class="text-[11px] text-slate-400 mt-0.5">
+                <%= booking.booking_date.strftime('%d.%m.%Y') %> • <%= booking.time_slot %> • <%= booking.duration_hours %> ч • <%= booking.total_price_rub %> ₽
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <% if booking.pending? %>
+                <span class="text-xs font-bold uppercase text-amber-400">Ожидает подтверждения</span>
+              <% elsif booking.confirmed? %>
+                <span class="text-xs font-bold uppercase text-emerald-400">Подтверждена</span>
+              <% end %>
+              <% if booking.cancelable_by?(current_user) %>
+                <%= button_to "Отменить", booking_cancel_path(booking), method: :patch,
+                      data: { turbo_confirm: "Отменить бронь на #{booking.booking_date.strftime('%d.%m.%Y')}?" },
+                      class: "text-xs text-slate-400 hover:text-red-500 underline transition-colors" %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
   <% my_registrations = current_user.event_registrations.active.includes(event: :track).sort_by { |r| r.event.date || Date.new(9999, 12, 31) } %>
   <% if my_registrations.any? %>
     <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">

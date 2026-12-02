@@ -16,6 +16,8 @@ Rails.application.routes.draw do
   patch 'admin/users/:id/role', to: 'admin#update_user_role', as: :admin_user_role
   patch 'admin/users/:id/block', to: 'admin#block_user', as: :admin_user_block
   patch 'admin/users/:id/unblock', to: 'admin#unblock_user', as: :admin_user_unblock
+  patch 'admin/bookings/:id/confirm', to: 'admin#confirm_booking', as: :admin_booking_confirm
+  patch 'admin/bookings/:id/cancel', to: 'admin#cancel_booking', as: :admin_booking_cancel
 
   # Live Timing & Telemetry
   get 'timing', to: 'timing#index', as: :timing
@@ -64,6 +66,7 @@ Rails.application.routes.draw do
   # Sim Club Booking
   get 'booking', to: 'booking#index', as: :booking
   post 'booking', to: 'booking#create'
+  patch 'bookings/:id/cancel', to: 'booking#cancel', as: :booking_cancel
 
   # Auth & User Profile
   get 'login', to: 'sessions#new', as: :login

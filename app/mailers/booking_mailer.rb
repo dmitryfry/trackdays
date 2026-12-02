@@ -4,7 +4,16 @@ class BookingMailer < ApplicationMailer
     @slot = booking.simulator_slot
     mail(
       to: booking.customer_email,
-      subject: "Бронь симулятора подтверждена — #{booking.booking_date.strftime('%d.%m.%Y')}, #{booking.time_slot}"
+      subject: "Заявка на бронирование принята — #{booking.booking_date.strftime('%d.%m.%Y')}, #{booking.time_slot}"
+    )
+  end
+
+  def confirmed(booking)
+    @booking = booking
+    @slot = booking.simulator_slot
+    mail(
+      to: booking.customer_email,
+      subject: "Бронь подтверждена — #{booking.booking_date.strftime('%d.%m.%Y')}, #{booking.time_slot}"
     )
   end
 

@@ -145,9 +145,10 @@ class MarketAndSimracingJourneyTest < ActionDispatch::IntegrationTest
     booking = SimBooking.find_by(customer_name: "Артем Смирнов")
     assert_not_nil booking
     assert_equal 7000, booking.total_price_rub
+    assert booking.pending?, "бронь создается в статусе ожидания подтверждения"
     assert_redirected_to booking_url
     follow_redirect!
     assert_response :success
-    assert_includes response.body, "Ваша бронь симулятора успешно подтверждена"
+    assert_includes response.body, "Заявка на бронирование принята"
   end
 end

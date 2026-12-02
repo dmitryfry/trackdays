@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_02_095000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_02_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -284,13 +284,15 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_02_095000) do
     t.integer "duration_hours", default: 1, null: false
     t.boolean "with_instructor", default: false, null: false
     t.integer "total_price_rub", null: false
-    t.string "status", default: "confirmed", null: false
+    t.string "status", default: "pending", null: false
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "user_id"
     t.index ["booking_date", "time_slot"], name: "index_sim_bookings_on_booking_date_and_time_slot"
     t.index ["pilot_id"], name: "index_sim_bookings_on_pilot_id"
     t.index ["simulator_slot_id"], name: "index_sim_bookings_on_simulator_slot_id"
+    t.index ["user_id"], name: "index_sim_bookings_on_user_id"
   end
 
   create_table "sim_lap_records", force: :cascade do |t|
@@ -444,6 +446,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_02_095000) do
   add_foreign_key "pilots", "teams"
   add_foreign_key "sim_bookings", "pilots"
   add_foreign_key "sim_bookings", "simulator_slots"
+  add_foreign_key "sim_bookings", "users"
   add_foreign_key "sim_lap_records", "pilots"
   add_foreign_key "sim_lap_records", "tracks"
   add_foreign_key "sim_servers", "tracks"
