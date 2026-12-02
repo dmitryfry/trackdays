@@ -1,18 +1,39 @@
 class ResultsController < ApplicationController
   def index
-    @pilot = Pilot.first || Pilot.new(name: 'Алексей Петров', car: 'Subaru WRX STI', pilot_class: 'Sport', best_lap: '1:54.320')
-    @event = Event.first
-    @lap_results = @pilot.persisted? && @event ? @pilot.lap_results.where(event: @event).order(:session) : []
-    
-    # Mock data if no real data exists
-    if @lap_results.empty? && @event
-      @lap_results = [
-        OpenStruct.new(session: 1, lap_time: 125.5, is_valid: true),
-        OpenStruct.new(session: 2, lap_time: 122.1, is_valid: true),
-        OpenStruct.new(session: 3, lap_time: 120.4, is_valid: true),
-        OpenStruct.new(session: 4, lap_time: 118.8, is_valid: false),
-        OpenStruct.new(session: 5, lap_time: 114.3, is_valid: true),
-      ]
+    @pilots = Pilot.joins(:lap_results).distinct.order(:name)
+    @pilot = @pilots.find_by(id: params[:pilot_id]) || @pilots.first
+
+    if @pilot
+      @sessions = TimingSession.joins(:lap_results)
+                               .where(lap_results: { pilot_id: @pilot.id })
+                               .distinct
+                               .order(started_at: :desc)
+
+      if params.key?(:session_id)
+        if params[:session_id].present?
+          # запрошена конкретная сессия; несуществующий/чужой id — честное «нет результатов»
+          @session = @sessions.find_by(id: params[:session_id])
+          @lap_results = @session ? @pilot.lap_results.where(timing_session_id: @session.id).order(:lap_number, :session, :id) : LapResult.none
+        else
+          # «Все сессии пилота»
+          @session = nil
+          @lap_results = @pilot.lap_results.order(:lap_number, :session, :id)
+        end
+      else
+        @session = @sessions.first
+        @lap_results = @pilot.lap_results.where(timing_session_id: @session&.id).order(:lap_number, :session, :id)
+      end
+    else
+      @sessions = TimingSession.none
+      @session = nil
+      @lap_results = LapResult.none
     end
+
+    @best_lap = @lap_results.valid_laps.minimum(:lap_time)
+    @best_sectors = {
+      1 => @lap_results.minimum(:sector_1_time),
+      2 => @lap_results.minimum(:sector_2_time),
+      3 => @lap_results.minimum(:sector_3_time)
+    }
   end
 end
