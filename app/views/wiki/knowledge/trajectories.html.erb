@@ -1,0 +1,41 @@
+<div class="max-w-3xl mx-auto space-y-6">
+  <%= link_to "← AI Гоночный инженер", wiki_path, class: "text-xs text-red-400 hover:underline" %>
+  <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-10">
+    <h1 class="text-3xl font-extrabold text-white tracking-tight">Траектории: апексы и точки торможения</h1>
+    <p class="text-slate-400 text-sm mt-2">База гоночной траектории для начинающих пилотов трек-дней.</p>
+  </div>
+
+  <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 md:p-8 space-y-6 text-slate-300 text-sm leading-relaxed">
+    <section>
+      <h2 class="text-lg font-bold text-white mb-3">Идеальная линия</h2>
+      <p>Траектория строится от края к краю: вход с внешнего края, апекс у внутреннего, выход на внешний. Чем шире вход — тем раньше и прямее выход. Держите линию, если рядом другие пилоты: изменение траектории в бою — причина контактов.</p>
+    </section>
+
+    <section>
+      <h2 class="text-lg font-bold text-white mb-3">Геометрический и гоночный апекс</h2>
+      <p><span class="text-white font-semibold">Геометрический апекс</span> — точка пересечения биссектрисы угла поворота с дугой, даёт минимальный радиус и максимальную скорость в вершине. <span class="text-white font-semibold">Гоночный апекс</span> часто лежит позже геометрического: поздний апекс позволяет раньше ускоряться на выходе — на быстрых поворотах выигрывает геометрия, на медленных шпильках — поздний апекс.</p>
+    </section>
+
+    <section>
+      <h2 class="text-lg font-bold text-white mb-3">Торможение</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>Тормозите до поворота, а не в нём: всё торможение — на прямой, к моменту поворота руля отпустите тормоз.</li>
+        <li>Пороговое торможение: давление на педаль на грани блокировки, плавный отпуск по мере снижения скорости.</li>
+        <li>Точка торможения выбирается по ориентиру (конус, трещина, полоска) и уточняется с каждой сессией — постепенно отодвигайте её.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="text-lg font-bold text-white mb-3">Три ошибки новичков</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>Ранний апекс: вход слишком узко — весь выход приходится дотягивать и терять скорость.</li>
+        <li>Торможение в повороте: разгрузка передней оси в апексе — редкий, но опасный снос.</li>
+        <li>Взгляд под нос: смотрите на точку выхода, а не на капот — руки сами приведут машину.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center">
+    <p class="text-slate-400 text-sm">Хотите разбор траектории конкретного автодрома? <%= link_to "Спросите AI инженера", wiki_path, class: "text-red-400 font-semibold hover:underline" %>.</p>
+  </div>
+</div>

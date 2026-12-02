@@ -1,0 +1,22 @@
+<div class="max-w-3xl mx-auto space-y-6">
+  <%= link_to "← AI Гоночный инженер", wiki_path, class: "text-xs text-red-400 hover:underline" %>
+  <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-10">
+    <h1 class="text-3xl font-extrabold text-white tracking-tight">Флаги и сигналы маршалов</h1>
+    <p class="text-slate-400 text-sm mt-2">Что означают флаги на треке и как на них реагировать.</p>
+  </div>
+
+  <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 md:p-8 space-y-5 text-slate-300 text-sm leading-relaxed">
+    <div class="flex gap-3"><span class="w-6 h-6 rounded bg-emerald-500 shrink-0"></span><div><span class="text-white font-semibold">Зелёный:</span> трасса свободна, начинается или возобновляется рабочая сессия.</div></div>
+    <div class="flex gap-3"><span class="w-6 h-6 rounded bg-yellow-400 shrink-0"></span><div><span class="text-white font-semibold">Жёлтый (одиночный):</span> опасность вне трассы или на обочине — сбросить скорость, без обгонов, зеркала активно.</div></div>
+    <div class="flex gap-3"><span class="w-6 h-6 rounded bg-yellow-400 shrink-0 ring-4 ring-yellow-400/30"></span><div><span class="text-white font-semibold">Двойные жёлтые:</span> серьёзная опасность на трассе — будьте готовы полностью остановиться.</div></div>
+    <div class="flex gap-3"><span class="w-6 h-6 rounded bg-red-600 shrink-0"></span><div><span class="text-white font-semibold">Красный:</span> сессия остановлена — прекратить круг, сбросить скорость и съехать на пит-лейн или в зону ожидания по указанию маршалов.</div></div>
+    <div class="flex gap-3"><span class="w-6 h-6 rounded bg-blue-500 shrink-0"></span><div><span class="text-white font-semibold">Синий:</span> вас догоняет более быстрый пилот — пропустите на прямой, сместившись к краю траектории.</div></div>
+    <div class="flex gap-3"><span class="w-6 h-6 rounded bg-white shrink-0 border border-slate-600"></span><div><span class="text-white font-semibold">Белый:</span> на трассе медленный служебный автомобиль или эвакуатор.</div></div>
+    <div class="flex gap-3"><span class="w-10 h-6 rounded bg-black shrink-0 relative overflow-hidden border border-slate-600"><span class="absolute inset-0 grid grid-cols-2"><span class="bg-white"></span><span class="bg-black"></span><span class="bg-black"></span><span class="bg-white"></span></span></span></div><div><span class="text-white font-semibold">Клетчатый:</span> финиш сессии — завершите круг спокойно и съезжайте в боксы.</div></div>
+    <div class="flex gap-3"><div class="w-6 shrink-0 flex flex-col gap-0.5"><span class="w-6 h-3 rounded bg-yellow-400"></span><span class="w-6 h-3 rounded bg-black border border-slate-600"></span></div><div><span class="text-white font-semibold">Жёлтый с диагональю:</span> опасность локализована на участке — флаг «в движении», учитывайте при прохождении сектора.</div></div>
+  </div>
+
+  <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center">
+    <p class="text-slate-400 text-sm">Незнание флагов — повод для отстранения от сессии. Разбор конкретных ситуаций — <%= link_to "спросите AI инженера", wiki_path, class: "text-red-400 font-semibold hover:underline" %>.</p>
+  </div>
+</div>
