@@ -5,8 +5,18 @@ Rails.application.routes.draw do
   get 'tracks', to: 'tracks#index', as: :tracks
   get 'results', to: 'results#index', as: :results
   get 'wiki', to: 'wiki#index', as: :wiki
+
+  # Admin panel (require_admin)
   get 'admin', to: 'admin#index', as: :admin
-  
+  get 'admin/events/new', to: 'admin#new_event', as: :new_admin_event
+  post 'admin/events', to: 'admin#create_event'
+  get 'admin/events/:id/edit', to: 'admin#edit_event', as: :edit_admin_event
+  patch 'admin/events/:id', to: 'admin#update_event', as: :admin_event_update
+  delete 'admin/events/:id', to: 'admin#destroy_event', as: :admin_event_destroy
+  patch 'admin/users/:id/role', to: 'admin#update_user_role', as: :admin_user_role
+  patch 'admin/users/:id/block', to: 'admin#block_user', as: :admin_user_block
+  patch 'admin/users/:id/unblock', to: 'admin#unblock_user', as: :admin_user_unblock
+
   # Live Timing & Telemetry
   get 'timing', to: 'timing#index', as: :timing
   get 'timing/:id', to: 'timing#show', as: :timing_session
