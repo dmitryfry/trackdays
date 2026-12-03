@@ -15,6 +15,18 @@ namespace :events do
       end
     end
 
-    abort "One or more sources failed" if results.any?(&:error)
+    failed = results.select(&:error)
+    if failed.any?
+      # Частичный успех не должен ронять systemd-юнит: ночная синхронизация
+      # повторится завтра, а упавший источник попадёт в вывод и лог.
+      # Полная авария (не сработал ни один источник) — сигнал для алерта.
+      all_failed = failed.size == results.size
+      if all_failed
+        abort "All event sources failed"
+      else
+        ok = results.size - failed.size
+        puts "WARNING: #{failed.size} source(s) failed (#{failed.map(&:source).join(', ')}), #{ok} succeeded — retry tomorrow"
+      end
+    end
   end
 end
