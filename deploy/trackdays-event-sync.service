@@ -4,7 +4,10 @@ After=network.target
 
 [Service]
 Type=oneshot
+# Без User= юнит выполняется от root, у которого нет rvm/bundle
+# (синк падал каждый день с «bundle: command not found»)
+User=difry
 WorkingDirectory=/home/difry/projects/trackdays
 Environment=RAILS_ENV=production
 EnvironmentFile=-/home/difry/projects/trackdays/.env.production
-ExecStart=/bin/bash -lc 'bundle exec rails events:sync servers:poll'
+ExecStart=/bin/bash -lc 'rvm 3.1.2 do bundle exec rails events:sync servers:poll'
