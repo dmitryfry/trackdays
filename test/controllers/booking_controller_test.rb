@@ -188,6 +188,16 @@ class BookingControllerTest < ActionDispatch::IntegrationTest
     assert booking.cancelled?
   end
 
+  test "booking form stays closed when the club has no rigs" do
+    SimBooking.delete_all
+    SimulatorSlot.delete_all
+    get booking_url
+    assert_response :success
+    assert_match "Кокпиты клуба ещё не заведены", response.body
+    assert_select "#simulator_slot_id", count: 0
+    assert_no_match(/Simucube & Fanatec/, response.body)
+  end
+
   test "user cannot cancel someone else's booking" do
     post login_url, params: { email: @user.email, password: "password123" }
     booking = SimBooking.create!(
