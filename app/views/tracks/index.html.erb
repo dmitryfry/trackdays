@@ -55,7 +55,7 @@
         </div>
 
         <div class="px-6 pb-6 pt-0">
-          <%= link_to calendar_path, class: "w-full py-2.5 px-4 rounded-full font-semibold text-xs transition-all flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200" do %>
+          <%= link_to calendar_path(track_id: track.id), class: "w-full py-2.5 px-4 rounded-full font-semibold text-xs transition-all flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200" do %>
             <span>Смотреть трек-дни на трассе</span>
             <svg class="w-3.5 h-3.5 text-racing-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
           <% end %>

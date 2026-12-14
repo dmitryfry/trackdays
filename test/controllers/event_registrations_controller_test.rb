@@ -50,6 +50,25 @@ class EventRegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "div", text: /уже записаны/
   end
 
+  test "two users cannot both take the last slot" do
+    event = Event.create!(track: @track, title: "Последний слот", date: Date.tomorrow,
+                          slots_total: 1, slots_booked: 0, kind: "track_day", status: "scheduled")
+    other = User.create!(name: "Второй", email: "event-reg-other@example.com", password: "password123", role: "pilot")
+
+    post login_url, params: { email: @user.email, password: "password123" }
+    post event_register_url(event)
+    delete logout_url
+
+    post login_url, params: { email: other.email, password: "password123" }
+    assert_no_difference("EventRegistration.count") do
+      post event_register_url(event)
+    end
+
+    assert_equal 1, event.event_registrations.active.count
+    assert_equal 1, event.reload.occupied_slots
+    assert_operator event.occupied_slots, :<=, event.slots_total
+  end
+
   test "registration is blocked when slots are exhausted" do
     post login_url, params: { email: @user.email, password: "password123" }
     post event_register_url(@full_event)

@@ -27,6 +27,19 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_nil session[:user_id]
   end
 
+  test "login returns to a safe calendar path" do
+    get login_url(return_to: calendar_path)
+    assert_select "input[name=return_to][value=?]", calendar_path
+
+    post login_url, params: { email: "pilot@example.com", password: "secretpassword", return_to: calendar_path }
+    assert_redirected_to calendar_path
+  end
+
+  test "login ignores an external return path" do
+    post login_url, params: { email: "pilot@example.com", password: "secretpassword", return_to: "https://evil.example/phish" }
+    assert_redirected_to root_url
+  end
+
   test "should logout" do
     post login_url, params: { email: "pilot@example.com", password: "secretpassword" }
     assert_equal @user.id, session[:user_id]

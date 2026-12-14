@@ -31,8 +31,32 @@ class Event < ApplicationRecord
     slots_total.blank? || available_slots.to_i.positive?
   end
 
+  def past?
+    date.present? && date < Date.current
+  end
+
   def registration_open?
-    (date.blank? || date >= Date.current) && slots_available?
+    !past? && slots_available?
+  end
+
+  # Одна запись на последний слот: строка события блокируется, повторная проверка
+  # видит уже созданную регистрацию. Возвращает :registered, :already или :closed.
+  def register!(user)
+    with_lock do
+      registration = event_registrations.find_by(user_id: user.id)
+      if registration&.active?
+        :already
+      elsif !registration_open?
+        :closed
+      else
+        if registration
+          registration.update!(status: "active")
+        else
+          event_registrations.create!(user: user)
+        end
+        :registered
+      end
+    end
   end
 
   def track_day?
