@@ -95,7 +95,7 @@
             <div class="absolute top-3 right-3 bg-white/90 dark:bg-slate-900/80 backdrop-blur-sm px-2.5 py-0.5 rounded-full text-xs font-medium text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/50">
               <%= listing.market_category.name %>
             </div>
-            <% if listing.garage_car.present? %>
+            <% if listing.verified_garage? %>
               <div class="absolute bottom-3 left-3 bg-emerald-950/90 border border-emerald-500/40 text-emerald-400 text-xs px-2.5 py-0.5 rounded-full flex items-center gap-1 backdrop-blur-sm font-mono">
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                 Гараж проверен

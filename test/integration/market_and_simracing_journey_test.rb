@@ -71,7 +71,9 @@ class MarketAndSimracingJourneyTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Гоночные автомобили"
 
-    # 2. Post new listing
+    # 2. Post new listing — только вошедший пользователь
+    seller = User.create!(name: "Роман", email: "roman-journey@example.com", password: "password123", role: "pilot", pilot: @pilot)
+    post login_url, params: { email: seller.email, password: "password123" }
     get new_market_listing_url
     assert_response :success
 

@@ -46,14 +46,11 @@ class MarketControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Контакты продавца"
   end
 
-  test "should get new listing form" do
+  test "guest cannot open or submit the listing form" do
     get new_market_listing_path
-    assert_response :success
-    assert_select "form"
-  end
+    assert_redirected_to login_path
 
-  test "should create market listing" do
-    assert_difference("MarketListing.count", 1) do
+    assert_no_difference("MarketListing.count") do
       post market_path, params: {
         market_listing: {
           market_category_id: @category.id,
@@ -67,11 +64,30 @@ class MarketControllerTest < ActionDispatch::IntegrationTest
         }
       }
     end
+    assert_redirected_to login_path
+  end
 
-    new_listing = MarketListing.last
-    assert_redirected_to market_listing_path(new_listing)
-    follow_redirect!
-    assert_includes response.body, "Porsche Cayman GT4 Clubsport"
+  test "deal counts match the cards under the current filter" do
+    MarketListing.create!(
+      market_category: @category, deal_type: "sale", status: "sold",
+      title: "Проданный лот фильтра", description: "Уже продан", price: 1,
+      city: "Москва", contact_name: "Гонщик"
+    )
+    MarketListing.create!(
+      market_category: @category, deal_type: "sale",
+      title: "Лот в Сочи", description: "Другой город", price: 1,
+      city: "Сочи", contact_name: "Гонщик"
+    )
+
+    get market_path(city: "Москва", deal_type: "sale")
+    assert_response :success
+    cards = css_select("h3").map(&:text).map(&:strip)
+    assert_includes cards, "BMW M3 Track tool test"
+    assert_includes cards, "Проданный лот фильтра"
+    assert_not_includes cards, "Лот в Сочи"
+
+    badge = Nokogiri::HTML(response.body).css("a").find { |link| link.text.include?("Продажа") }
+    assert_equal cards.size, badge.at_css("span").text.to_i
   end
 end
 
@@ -179,6 +195,67 @@ class MarketManagementTest < ActionDispatch::IntegrationTest
     delete market_listing_destroy_path(@listing)
     assert_redirected_to market_path
     assert_not MarketListing.exists?(@listing.id)
+  end
+
+  test "owner cannot attach someone else's garage car" do
+    pilot = Pilot.create!(name: "Свой пилот маркета")
+    other_pilot = Pilot.create!(name: "Чужой пилот маркета")
+    @owner.update!(pilot: pilot)
+    own_car = GarageCar.create!(pilot: pilot, make: "BMW", model: "M2", year: 2020, power_hp: 410)
+    foreign_car = GarageCar.create!(pilot: other_pilot, make: "Audi", model: "RS3", year: 2021, power_hp: 400)
+
+    login_as(@owner)
+    assert_no_difference("MarketListing.count") do
+      post market_path, params: {
+        market_listing: {
+          market_category_id: @category.id,
+          deal_type: "sale",
+          title: "Лот с чужим гаражом",
+          description: "Не должен сохраниться с чужой машиной",
+          price: 1000,
+          city: "Москва",
+          contact_name: @owner.name,
+          garage_car_id: foreign_car.id
+        }
+      }
+    end
+    assert_response :unprocessable_entity
+
+    post market_path, params: {
+      market_listing: {
+        market_category_id: @category.id,
+        deal_type: "sale",
+        title: "Лот со своим гаражом",
+        description: "Своя машина даёт бейдж",
+        price: 1000,
+        city: "Москва",
+        contact_name: @owner.name,
+        garage_car_id: own_car.id
+      }
+    }
+    listing = MarketListing.find_by!(title: "Лот со своим гаражом")
+    assert_equal @owner.id, listing.user_id
+    assert_equal own_car.id, listing.garage_car_id
+
+    get market_path
+    assert_includes response.body, "Гараж проверен"
+    get market_listing_path(listing)
+    assert_includes response.body, "Проверенная история из Гаража"
+  end
+
+  test "owner manages the listing from its page and can restore it" do
+    login_as(@owner)
+    get market_listing_path(@listing)
+    assert_select "a[href=?]", edit_market_listing_path(@listing), text: "Редактировать"
+    assert_select "form[action=?]", market_listing_status_path(@listing)
+
+    patch market_listing_status_path(@listing), params: { status: "sold" }, headers: { "HTTP_REFERER" => market_listing_url(@listing) }
+    assert_redirected_to market_listing_path(@listing)
+    follow_redirect!
+    assert_select "button", text: "Вернуть в каталог"
+
+    get profile_url
+    assert_select "button", text: "Вернуть в каталог"
   end
 
   test "profile shows my listings block with statuses" do
