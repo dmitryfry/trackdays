@@ -9,19 +9,16 @@ class ResultsController < ApplicationController
                                .distinct
                                .order(started_at: :desc)
 
-      if params.key?(:session_id)
-        if params[:session_id].present?
-          # запрошена конкретная сессия; несуществующий/чужой id — честное «нет результатов»
-          @session = @sessions.find_by(id: params[:session_id])
-          @lap_results = @session ? @pilot.lap_results.where(timing_session_id: @session.id).order(:lap_number, :session, :id) : LapResult.none
-        else
-          # «Все сессии пилота»
-          @session = nil
-          @lap_results = @pilot.lap_results.order(:lap_number, :session, :id)
-        end
+      if params.key?(:session_id) && params[:session_id].blank?
+        # «Все сессии пилота» — по времени сессии, затем по номеру круга
+        @session = nil
+        @lap_results = all_pilot_laps
       else
-        @session = @sessions.first
-        @lap_results = @pilot.lap_results.where(timing_session_id: @session&.id).order(:lap_number, :session, :id)
+        requested = params[:session_id].presence
+        @session = @sessions.find_by(id: requested) if requested
+        # чужой session_id остаётся в форме после смены пилота — берём его сессию
+        @session ||= @sessions.first
+        @lap_results = @session ? @pilot.lap_results.where(timing_session_id: @session.id).order(:lap_number, :id) : LapResult.none
       end
     else
       @sessions = TimingSession.none
@@ -35,5 +32,13 @@ class ResultsController < ApplicationController
       2 => @lap_results.minimum(:sector_2_time),
       3 => @lap_results.minimum(:sector_3_time)
     }
+  end
+
+  private
+
+  def all_pilot_laps
+    @pilot.lap_results.left_joins(:timing_session).order(
+      Arel.sql("timing_sessions.started_at ASC NULLS LAST, lap_results.lap_number ASC, lap_results.id ASC")
+    )
   end
 end
