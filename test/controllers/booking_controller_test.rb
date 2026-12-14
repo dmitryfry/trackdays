@@ -25,11 +25,47 @@ class BookingControllerTest < ActionDispatch::IntegrationTest
     )
     get booking_url, params: { date: Date.tomorrow }
     assert_response :success
-    assert_select "span", text: /Занят/, minimum: 1
-    assert_select "div", text: /12:00 - 14:00/, minimum: 1
+    assert_select "span", text: /Есть свободные окна/
+    assert_select "div", text: /12:00 - 14:00 — занято/
+    assert_select "div", text: /14:00 - 16:00 — свободно/
+    assert_select "span", text: /Занят весь день/, count: 0
+  end
+
+  test "longer duration marks the overlapping window busy" do
+    SimBooking.create!(
+      simulator_slot: @slot, customer_name: "Длинная сессия", customer_phone: "+79990000000",
+      booking_date: Date.tomorrow, time_slot: "12:00 - 14:00", duration_hours: 3
+    )
+    get booking_url, params: { date: Date.tomorrow }
+    assert_response :success
+    assert_select "div", text: /12:00–15:00/
+    assert_select "div", text: /14:00 - 16:00 — занято/
+  end
+
+  test "invalid date does not crash the page" do
+    get booking_url, params: { date: "not-a-date" }
+    assert_response :success
+    assert_select "p", text: /Дата не распознана/
+  end
+
+  test "guest cannot create a booking" do
+    assert_no_difference("SimBooking.count") do
+      post booking_url, params: {
+        sim_booking: {
+          simulator_slot_id: @slot.id,
+          customer_name: "Гость",
+          customer_phone: "+79991234567",
+          booking_date: Date.tomorrow,
+          time_slot: "16:00 - 18:00",
+          duration_hours: 2
+        }
+      }
+    end
+    assert_redirected_to login_path(return_to: booking_path)
   end
 
   test "should create booking in pending status" do
+    post login_url, params: { email: @user.email, password: "password123" }
     assert_difference("SimBooking.count") do
       post booking_url, params: {
         sim_booking: {
@@ -71,6 +107,7 @@ class BookingControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "overlapping booking is rejected with error message" do
+    post login_url, params: { email: @user.email, password: "password123" }
     SimBooking.create!(
       simulator_slot: @slot, customer_name: "Первая Бронь", customer_phone: "+79990000001",
       booking_date: Date.tomorrow, time_slot: "16:00 - 18:00", duration_hours: 2
@@ -92,6 +129,7 @@ class BookingControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "booking with email sends request received email" do
+    post login_url, params: { email: @user.email, password: "password123" }
     perform_enqueued_jobs do
       post booking_url, params: {
         sim_booking: {

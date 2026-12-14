@@ -215,6 +215,8 @@
                     <% if booking.pending? %>
                       <%= button_to "Подтвердить", admin_booking_confirm_path(booking), method: :patch,
                             class: "text-xs px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-white" %>
+                    <% end %>
+                    <% if booking.pending? || booking.confirmed? %>
                       <%= button_to "Отменить", admin_booking_cancel_path(booking), method: :patch,
                             data: { turbo_confirm: "Отменить бронь «#{booking.customer_name}»?" },
                             class: "text-xs px-3 py-1.5 bg-slate-800 hover:bg-red-600 rounded-lg text-white" %>
