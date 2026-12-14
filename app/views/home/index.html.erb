@@ -41,7 +41,9 @@
 
         <%= link_to timing_path, class: "group inline-flex items-center justify-between sm:justify-start gap-4 px-6 py-3.5 rounded-full bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 text-slate-200 font-semibold text-sm backdrop-blur-md transition-all active:scale-95" do %>
           <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <% if live_timing_on_air? %>
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <% end %>
             <span>Live Timing заездов</span>
           </div>
           <span class="w-7 h-7 rounded-full bg-slate-700 flex items-center justify-center group-hover:translate-x-1 transition-transform">
@@ -61,8 +63,8 @@
     </div>
     <div class="bg-white dark:bg-racing-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 transition-all hover:border-racing-red/40">
       <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Засечка времени</div>
-      <div class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">0.001 <span class="text-xs font-normal text-slate-400">сек</span></div>
-      <div class="text-xs text-slate-500 mt-1">Высокоточная телеметрия и сектора</div>
+      <div class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1"><%= @recorded_laps %> <span class="text-xs font-normal text-slate-400">кругов</span></div>
+      <div class="text-xs text-slate-500 mt-1">Круги с зафиксированным временем</div>
     </div>
     <div class="bg-white dark:bg-racing-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 transition-all hover:border-racing-red/40">
       <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Гоночный маркет</div>
@@ -71,8 +73,13 @@
     </div>
     <div class="bg-white dark:bg-racing-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 transition-all hover:border-racing-red/40">
       <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">AI Инженер</div>
-      <div class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">24/7 <span class="text-xs font-normal text-slate-400">онлайн</span></div>
-      <div class="text-xs text-slate-500 mt-1">Настройки сход-развала, апексы и давление</div>
+      <% if GeminiService.configured? %>
+        <div class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">24/7 <span class="text-xs font-normal text-slate-400">онлайн</span></div>
+        <div class="text-xs text-slate-500 mt-1">Настройки сход-развала, апексы и давление</div>
+      <% else %>
+        <div class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">База <span class="text-xs font-normal text-slate-400">знаний</span></div>
+        <div class="text-xs text-slate-500 mt-1">Модель не подключена, ответы — в разделах вики</div>
+      <% end %>
     </div>
   </div>
 
