@@ -2,16 +2,11 @@
 
 module EventSync
   module Adapters
-    # Smolensk Ring (Tilda). Live site may return 403 to bots; adapter works on fixtures
-    # and when calendar/news pages are reachable.
+    # Smolensk Ring (Tilda). Если календарь закрыт или отвечает 404, источник пропускается
+    # без запросов к старым новостям.
     class SmolenskRing < Base
       BASE = "https://smolenskring.ru"
       CALENDAR_URL = "#{BASE}/calendar"
-
-      NEWS_PATHS = [
-        "/news/tpost/ro9mgh9n21-kalendar-sportivnih-sobitii-na-smolensko",
-        "/news/tpost/uore5tcex1-opublikovan-kalendar-meropriyatii-na-smo"
-      ].freeze
 
       def source_key
         "smolensk"
@@ -19,7 +14,9 @@ module EventSync
 
       def fetch
         payloads = fetch_calendar
-        payloads = fetch_news_calendars if payloads.empty?
+        if payloads.empty?
+          Rails.logger.info("[EventSync] smolensk: calendar unavailable, skip")
+        end
         payloads.uniq { |p| p.external_id }
       end
 
@@ -30,18 +27,6 @@ module EventSync
         parse_event_cards(doc) + parse_date_lines(doc.text, source_url: CALENDAR_URL)
       rescue EventSync::HttpClient::Error
         []
-      end
-
-      def fetch_news_calendars
-        payloads = []
-        NEWS_PATHS.each do |path|
-          url = absolute_url(BASE, path)
-          doc = get_html(url)
-          payloads.concat(parse_date_lines(doc.text, source_url: url))
-        rescue EventSync::HttpClient::Error => e
-          Rails.logger.warn("[EventSync] smolensk news #{path}: #{e.message}")
-        end
-        payloads
       end
 
       def parse_event_cards(doc)

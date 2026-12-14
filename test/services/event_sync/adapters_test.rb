@@ -55,17 +55,27 @@ class EventSyncAdaptersTest < ActiveSupport::TestCase
     assert payloads.any? { |p| p.date.month == 5 && p.title.include?("Мото") }
   end
 
-  test "smolensk adapter parses news calendar lines" do
-    http = Object.new
-    def http.get(url, headers: {})
-      raise EventSync::HttpClient::Error, "HTTP 403" if url.end_with?("/calendar")
-
-      File.read(Rails.root.join("test/fixtures/files/event_sync/smolensk_news.html"))
-    end
-
+  test "smolensk adapter parses a reachable calendar page" do
+    http = EventSync::FakeHttpClient.new(
+      "https://smolenskring.ru/calendar" => fixture("smolensk_news.html")
+    )
     payloads = EventSync::Adapters::SmolenskRing.new(http: http).fetch
     assert payloads.any? { |p| p.title.match?(/Трек-дн/i) }
     assert payloads.any? { |p| p.title.include?("Classic Touring") && p.ends_on.present? }
+  end
+
+  test "smolensk skips a closed calendar and does not request dead news" do
+    requested = []
+    http = Object.new
+    http.define_singleton_method(:get) do |url, headers: {}|
+      requested << url
+      raise EventSync::HttpClient::Error, "HTTP 404 for #{url}"
+    end
+
+    payloads = EventSync::Adapters::SmolenskRing.new(http: http).fetch
+    assert_equal [], payloads
+    assert requested.all? { |url| url.include?("/calendar") }
+    assert requested.none? { |url| url.include?("ro9mgh9n21") || url.include?("uore5tcex1") }
   end
 
   test "mrv adapter extracts track day dates from news" do
@@ -73,8 +83,7 @@ class EventSyncAdaptersTest < ActiveSupport::TestCase
       "https://moscowraceway.ru/news/announcement/track-12-16-aug-26" => fixture("mrv_track_article.html"),
       "https://moscowraceway.ru/news/announcement/trd-sept-26" => fixture("mrv_track_article.html"),
       "https://moscowraceway.ru/news/announcement" => fixture("mrv_news.html"),
-      "https://moscowraceway.ru/" => fixture("mrv_home.html"),
-      "https://tickets.moscowraceway.ru/" => fixture("mrv_tickets.html")
+      "https://moscowraceway.ru/" => fixture("mrv_home.html")
     )
     payloads = EventSync::Adapters::MoscowRaceway.new(http: http).fetch
 

@@ -8,7 +8,6 @@ module EventSync
       BASE = "https://moscowraceway.ru"
       NEWS_URL = "#{BASE}/news/announcement"
       HOME_URL = "#{BASE}/"
-      TICKETS_URL = "https://tickets.moscowraceway.ru/"
 
       def source_key
         "mrv"
@@ -18,7 +17,6 @@ module EventSync
         payloads = []
         payloads.concat(fetch_from_home)
         payloads.concat(fetch_from_news_index)
-        payloads.concat(fetch_from_tickets)
         enrich_track_day_articles!(payloads)
         payloads.uniq { |p| p.external_id }
       end
@@ -38,39 +36,6 @@ module EventSync
         parse_news_links(doc, default_kind: nil)
       rescue EventSync::HttpClient::Error => e
         Rails.logger.warn("[EventSync] mrv news: #{e.message}")
-        []
-      end
-
-      def fetch_from_tickets
-        doc = get_html(TICKETS_URL)
-        payloads = []
-        doc.css("a, h1, h2, h3, .card, .event").each do |el|
-          text = el.text.to_s.gsub(/\s+/, " ").strip
-          next if text.length < 5 || text.length > 160
-
-          dates = extract_dates_from_title(text)
-          next if dates.empty?
-
-          href = el["href"] if el.name == "a"
-          source_url = href.present? ? absolute_url(TICKETS_URL, href) : TICKETS_URL
-          kind = classify_kind(text)
-          title = text
-
-          dates.each do |date|
-            payloads << EventSync::Payload.new(
-              track_key: source_key,
-              title: title,
-              date: date,
-              kind: kind,
-              organizer: "Moscow Raceway",
-              source_url: source_url,
-              external_id: digest_id(title, date.iso8601)
-            )
-          end
-        end
-        payloads
-      rescue EventSync::HttpClient::Error => e
-        Rails.logger.warn("[EventSync] mrv tickets: #{e.message}")
         []
       end
 

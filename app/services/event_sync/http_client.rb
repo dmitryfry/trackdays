@@ -73,6 +73,9 @@ module EventSync
           end
 
           return response
+        rescue OpenSSL::SSL::SSLError
+          # Проверка сертификата остаётся включённой: чужой хост пропускаем, не подменяя verify_mode.
+          raise Error, "TLS verification failed for #{uri.host}"
         rescue Timeout::Error, Errno::ECONNRESET, Errno::ETIMEDOUT, SocketError => e
           raise Error, e.message if attempts > MAX_RETRIES
 
