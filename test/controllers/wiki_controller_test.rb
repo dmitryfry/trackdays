@@ -77,6 +77,31 @@ class WikiControllerTest < ActionDispatch::IntegrationTest
     assert_match /Слишком много вопросов/, json["error"]
   end
 
+  test "gemini failure is not stored and does not consume the limit" do
+    post login_url, params: { email: @user.email, password: "password123" }
+    original = GeminiService::API_KEY
+    GeminiService.send(:remove_const, :API_KEY)
+    GeminiService.const_set(:API_KEY, "")
+
+    assert_no_difference("WikiConversation.count") do
+      post wiki_ask_url, params: { question: "Как настроить развал?" }
+    end
+    assert_response :service_unavailable
+    json = JSON.parse(response.body)
+    assert json["error"].present?
+    assert_nil json["answer"]
+
+    stub_gemini("Живой ответ.")
+    post wiki_ask_url, params: { question: "Как настроить развал ещё раз?" }
+    assert_response :success
+    assert_equal 1, WikiConversation.where(user: @user).count
+  ensure
+    if GeminiService.const_defined?(:API_KEY)
+      GeminiService.send(:remove_const, :API_KEY)
+    end
+    GeminiService.const_set(:API_KEY, original) if defined?(original) && !original.nil?
+  end
+
   test "index shows own recent conversations" do
     WikiConversation.create!(user: @user, question: "Мой прошлый вопрос", answer: "Мой прошлый ответ")
     post login_url, params: { email: @user.email, password: "password123" }

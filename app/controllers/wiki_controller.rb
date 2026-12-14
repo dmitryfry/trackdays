@@ -26,12 +26,13 @@ class WikiController < ApplicationController
 
     begin
       answer = GeminiService.get_racing_advice(question)
-      WikiConversation.create!(user: current_user, ip_address: request.remote_ip, question: question, answer: answer)
-      render json: { answer: answer }
-    rescue => e
-      Rails.logger.error "Gemini Service Error: #{e.message}"
-      render json: { error: 'Ошибка связи с AI сервисом' }, status: :internal_server_error
+    rescue GeminiService::Unavailable => e
+      render json: { error: e.message }, status: :service_unavailable
+      return
     end
+
+    WikiConversation.create!(user: current_user, ip_address: request.remote_ip, question: question, answer: answer)
+    render json: { answer: answer }
   end
 
   private

@@ -9,9 +9,14 @@ class UsersController < ApplicationController
     @user = User.new(registration_params)
     if @user.save
       @user.ensure_pilot!
-      UserMailer.welcome(@user).deliver_later
       session[:user_id] = @user.id
-      redirect_to profile_path, notice: "Регистрация прошла успешно! Добро пожаловать в сообщество."
+      if ApplicationMailer.delivery_configured?
+        UserMailer.welcome(@user).deliver_later
+        notice = "Регистрация прошла успешно. Письмо с приветствием отправлено."
+      else
+        notice = "Регистрация прошла успешно. Приветственное письмо не отправлено: почта не настроена."
+      end
+      redirect_to profile_path, notice: notice
     else
       render :new, status: :unprocessable_entity
     end

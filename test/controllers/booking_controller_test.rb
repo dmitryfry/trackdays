@@ -129,6 +129,8 @@ class BookingControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "booking with email sends request received email" do
+    previous = ENV["SMTP_ADDRESS"]
+    ENV["SMTP_ADDRESS"] = "smtp.test"
     post login_url, params: { email: @user.email, password: "password123" }
     perform_enqueued_jobs do
       post booking_url, params: {
@@ -145,6 +147,32 @@ class BookingControllerTest < ActionDispatch::IntegrationTest
     mail = ActionMailer::Base.deliveries.find { |m| m.subject.include?("Заявка на бронирование принята") }
     assert_not_nil mail, "письмо о принятой заявке должно отправляться"
     assert_equal ["maria@example.com"], mail.to
+  ensure
+    ENV["SMTP_ADDRESS"] = previous
+  end
+
+  test "booking without smtp does not claim the email was sent" do
+    previous = ENV["SMTP_ADDRESS"]
+    ENV.delete("SMTP_ADDRESS")
+    post login_url, params: { email: @user.email, password: "password123" }
+    assert_no_enqueued_emails do
+      post booking_url, params: {
+        sim_booking: {
+          simulator_slot_id: @slot.id,
+          customer_name: "Без Почты",
+          customer_phone: "+79995556677",
+          customer_email: "nosmtp@example.com",
+          booking_date: Date.tomorrow,
+          time_slot: "20:00 - 22:00",
+          duration_hours: 1
+        }
+      }
+    end
+    assert_redirected_to booking_path
+    assert_match(/Письмо не отправлено/, flash[:notice])
+    assert_no_match(/письмо отправлено/i, flash[:notice].to_s)
+  ensure
+    ENV["SMTP_ADDRESS"] = previous
   end
 
   test "user can cancel own upcoming booking" do

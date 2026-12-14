@@ -138,6 +138,7 @@ class AdminControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "admin confirms pending booking and customer receives email" do
+    previous_smtp = ENV["SMTP_ADDRESS"]
     slot = SimulatorSlot.create!(name: "Риг подтверждения", specs: "DD2", hourly_rate_rub: 1500)
     booking = SimBooking.create!(
       simulator_slot: slot,
@@ -149,6 +150,7 @@ class AdminControllerTest < ActionDispatch::IntegrationTest
       duration_hours: 2
     )
     login_as(@admin)
+    ENV["SMTP_ADDRESS"] = "smtp.test"
 
     patch admin_booking_confirm_url(booking), params: {}
     assert_redirected_to admin_path
@@ -159,6 +161,8 @@ class AdminControllerTest < ActionDispatch::IntegrationTest
     mail = ActionMailer::Base.deliveries.find { |m| m.subject.include?("Бронь подтверждена") }
     assert_not_nil mail, "письмо о подтверждении должно отправляться"
     assert_equal ["waiting@example.com"], mail.to
+  ensure
+    ENV["SMTP_ADDRESS"] = previous_smtp
   end
 
   test "admin cancels a confirmed booking" do
