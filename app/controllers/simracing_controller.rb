@@ -8,10 +8,12 @@ class SimracingController < ApplicationController
   end
 
   def leaderboard
-    @records = SimLapRecord.includes(:pilot, :track).leaderboard
-    @records = @records.where(track_id: params[:track_id]) if params[:track_id].present?
-    @records = @records.where("car_name ILIKE ?", "%#{params[:car]}%") if params[:car].present?
-    @tracks = Track.all
+    scope = SimLapRecord.includes(:pilot, :track)
+    scope = scope.where(track_id: params[:track_id]) if params[:track_id].present?
+    scope = scope.where("car_name ILIKE ?", "%#{params[:car]}%") if params[:car].present?
+    ordered = scope.order(:lap_time).to_a
+    @leaderboard_groups = ordered.group_by(&:track).sort_by { |track, _records| track&.name.to_s }
+    @tracks = Track.order(:name)
   end
 
   def mods
