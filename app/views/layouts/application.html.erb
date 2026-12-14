@@ -73,12 +73,12 @@
                 <% end %>
 
                 <!-- Racing & Series Dropdown -->
-                <div class="relative group">
-                  <button type="button" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors">
+                <div class="relative group" data-nav-dropdown>
+                  <button type="button" data-nav-dropdown-button aria-haspopup="true" aria-expanded="false" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors">
                     <span>Спорт</span>
                     <svg class="w-4 h-4 text-slate-400 group-hover:rotate-180 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
                   </button>
-                  <div class="absolute left-0 mt-1 w-52 py-2 bg-white dark:bg-racing-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 opacity-0 translate-y-1 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-200 z-50">
+                  <div data-nav-dropdown-panel class="absolute left-0 mt-1 w-52 py-2 bg-white dark:bg-racing-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 opacity-0 translate-y-1 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-200 z-50">
                     <%= link_to championships_path, class: "flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-racing-red" do %>
                       <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
                       Чемпионаты
@@ -99,12 +99,12 @@
                 </div>
 
                 <!-- Sim & Community Dropdown -->
-                <div class="relative group">
-                  <button type="button" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors">
+                <div class="relative group" data-nav-dropdown>
+                  <button type="button" data-nav-dropdown-button aria-haspopup="true" aria-expanded="false" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors">
                     <span>Клуб & Инфо</span>
                     <svg class="w-4 h-4 text-slate-400 group-hover:rotate-180 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
                   </button>
-                  <div class="absolute left-0 mt-1 w-52 py-2 bg-white dark:bg-racing-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 opacity-0 translate-y-1 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-200 z-50">
+                  <div data-nav-dropdown-panel class="absolute left-0 mt-1 w-52 py-2 bg-white dark:bg-racing-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 opacity-0 translate-y-1 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-200 z-50">
                     <%= link_to sim_servers_path, class: "flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-racing-red" do %>
                       <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg>
                       Симрейсинг AC
@@ -549,6 +549,39 @@
             }, 250);
           });
         }
+
+        document.querySelectorAll('[data-nav-dropdown]').forEach(function(drop) {
+          var button = drop.querySelector('[data-nav-dropdown-button]');
+          if (!button) return;
+
+          function syncExpanded() {
+            var open = drop.classList.contains('is-open') || drop.matches(':hover') || drop.matches(':focus-within');
+            button.setAttribute('aria-expanded', open ? 'true' : 'false');
+          }
+
+          button.addEventListener('click', function(event) {
+            event.stopPropagation();
+            drop.classList.toggle('is-open');
+            syncExpanded();
+          });
+
+          document.addEventListener('click', function(event) {
+            if (!drop.contains(event.target)) {
+              drop.classList.remove('is-open');
+              syncExpanded();
+            }
+          });
+
+          document.addEventListener('keydown', function(event) {
+            if (event.key !== 'Escape') return;
+            drop.classList.remove('is-open');
+            if (drop.contains(document.activeElement)) button.focus();
+            syncExpanded();
+          });
+
+          drop.addEventListener('focusin', syncExpanded);
+          drop.addEventListener('focusout', function() { setTimeout(syncExpanded, 0); });
+        });
       });
     </script>
   </body>

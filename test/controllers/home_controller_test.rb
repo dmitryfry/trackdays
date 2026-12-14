@@ -33,4 +33,13 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", news_path
     assert_select "a[href=?]", videos_path
   end
+
+  test "header menus open from the button, not only on hover" do
+    get root_url
+    assert_response :success
+    assert_select "[data-nav-dropdown]", count: 2
+    assert_select "[data-nav-dropdown-button][aria-haspopup=true][aria-expanded=false]", count: 2
+    assert_match "classList.toggle('is-open')", response.body
+    assert_match "data-nav-dropdown-panel", response.body
+  end
 end
