@@ -205,11 +205,11 @@ class AdminControllerTest < ActionDispatch::IntegrationTest
     server = SimServer.create!(name: "Админский Риг", server_ip: "127.0.0.1", http_port: 8099, track_name: "ks_test", status: "online")
     login_as(@admin)
 
-    # опрос: сервер недоступен → офлайн, без ошибок страницы
+    # опрос недоступного сервера не затирает последний онлайн и не роняет страницу
     post admin_servers_poll_url, params: {}
     assert_redirected_to admin_path
     server.reload
-    assert_equal "offline", server.status
+    assert_equal "online", server.status
 
     # ручной fallback: вернуть в online
     patch admin_server_update_url(server), params: { status: "online", online_drivers: 2 }
