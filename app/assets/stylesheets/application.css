@@ -13,3 +13,12 @@
  *= require_tree .
  *= require_self
  */
+
+/* Меню шапки: клик, фокус и наведение, не только hover-утилиты Tailwind. */
+[data-nav-dropdown].is-open > [data-nav-dropdown-panel],
+[data-nav-dropdown]:hover > [data-nav-dropdown-panel],
+[data-nav-dropdown]:focus-within > [data-nav-dropdown-panel] {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
