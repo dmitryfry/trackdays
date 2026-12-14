@@ -24,6 +24,17 @@ class BlogsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Как настроить сход-развал"
   end
 
+  test "index shows an uploaded cover" do
+    @article.image.attach(
+      io: File.open(Rails.root.join("test/fixtures/files/test_image.png")),
+      filename: "cover.png",
+      content_type: "image/png"
+    )
+    get blogs_url
+    assert_response :success
+    assert_match(%r{/rails/active_storage}, response.body)
+  end
+
   test "should show article" do
     get blog_post_url(@article.slug)
     assert_response :success

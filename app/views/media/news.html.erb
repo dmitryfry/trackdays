@@ -1,7 +1,12 @@
 <div class="space-y-8">
   <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl">
-    <h1 class="text-3xl font-extrabold text-white tracking-tight">Новости автоспорта и трек-дней</h1>
-    <p class="text-slate-400 text-sm mt-1">События Чемпионатов RHHCC, MaxPowerCars, РСКГ, анонсы автодромов и регламенты</p>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h1 class="text-3xl font-extrabold text-white tracking-tight">Новости автоспорта и трек-дней</h1>
+        <p class="text-slate-400 text-sm mt-1">Анонсы <%= catalog_series_label %> и автодромов</p>
+      </div>
+      <%= link_to "Видео", videos_path, class: "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200" %>
+    </div>
   </div>
 
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

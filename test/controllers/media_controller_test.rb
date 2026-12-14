@@ -20,5 +20,6 @@ class MediaControllerTest < ActionDispatch::IntegrationTest
     get videos_url
     assert_response :success
     assert_includes response.body, "Онборд на Moscow Raceway"
+    assert_select "span", text: "Бортовая"
   end
 end

@@ -98,7 +98,7 @@
             <span class="text-slate-400 group-hover:translate-x-1 transition-transform">→</span>
           </h3>
           <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
-            Все любительские и полупрофессиональные серии (MaxPowerCars, RHHCC, Open Track) и свободные сессии с удобной фильтрацией.
+            <%= @series_names.presence&.join(", ") || "Серии из каталога" %> и свободные сессии с удобной фильтрацией.
           </p>
         </div>
         <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-500">
