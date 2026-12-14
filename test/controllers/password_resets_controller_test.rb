@@ -12,14 +12,28 @@ class PasswordResetsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "requesting reset for existing email sends reset email" do
-    perform_enqueued_jobs do
-      post password_reset_url, params: { email: @user.email }
+    with_smtp do
+      perform_enqueued_jobs do
+        post password_reset_url, params: { email: @user.email }
+      end
     end
     assert_redirected_to login_url
+    assert_match(/отправили письмо/, flash[:notice])
     mail = ActionMailer::Base.deliveries.find { |m| m.subject.include?("Восстановление пароля") }
     assert_not_nil mail, "письмо восстановления должно отправляться"
     assert_equal [@user.email], mail.to
     assert_match "password", mail.body.encoded # ссылка со сбросом
+  end
+
+  test "without smtp the reset does not claim the email was sent" do
+    without_smtp do
+      assert_no_enqueued_emails do
+        post password_reset_url, params: { email: @user.email }
+      end
+    end
+    assert_redirected_to login_url
+    assert_match(/не отправлено/, flash[:notice])
+    assert_no_match(/отправили письмо/, flash[:notice].to_s)
   end
 
   test "requesting reset for unknown email does not reveal account existence" do
@@ -58,6 +72,22 @@ class PasswordResetsControllerTest < ActionDispatch::IntegrationTest
   test "invalid token is rejected" do
     get edit_password_reset_url(token: "garbage-token")
     assert_redirected_to new_password_reset_url
+  end
+
+  def with_smtp
+    previous = ENV["SMTP_ADDRESS"]
+    ENV["SMTP_ADDRESS"] = "smtp.test"
+    yield
+  ensure
+    ENV["SMTP_ADDRESS"] = previous
+  end
+
+  def without_smtp
+    previous = ENV["SMTP_ADDRESS"]
+    ENV.delete("SMTP_ADDRESS")
+    yield
+  ensure
+    ENV["SMTP_ADDRESS"] = previous
   end
 
   test "mismatched password confirmation keeps old password working" do

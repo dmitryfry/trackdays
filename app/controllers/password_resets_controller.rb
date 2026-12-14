@@ -4,12 +4,17 @@ class PasswordResetsController < ApplicationController
 
   def create
     user = User.find_by(email: params[:email].to_s.strip.downcase)
-    if user
-      raw_token = user.generate_reset_token!
-      UserMailer.reset_password(user, edit_password_reset_url(token: raw_token)).deliver_later
+    if ApplicationMailer.delivery_configured?
+      if user
+        raw_token = user.generate_reset_token!
+        UserMailer.reset_password(user, edit_password_reset_url(token: raw_token)).deliver_later
+      end
+      # Одинаковый ответ не раскрывает наличие/отсутствие email в базе
+      notice = "Если аккаунт с таким email существует, мы отправили письмо со ссылкой для восстановления."
+    else
+      notice = "Почта на сервере не настроена, письмо со ссылкой не отправлено."
     end
-    # Одинаковый ответ не раскрывает наличие/отсутствие email в базе
-    redirect_to login_path, notice: "Если аккаунт с таким email существует, мы отправили письмо со ссылкой для восстановления."
+    redirect_to login_path, notice: notice
   end
 
   def edit

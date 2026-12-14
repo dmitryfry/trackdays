@@ -12,6 +12,8 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "registration creates user and sends welcome email" do
+    previous = ENV["SMTP_ADDRESS"]
+    ENV["SMTP_ADDRESS"] = "smtp.test"
     assert_difference("User.count") do
       perform_enqueued_jobs do
         post users_url, params: {
@@ -33,6 +35,29 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     user = User.find_by!(email: "register-test@example.com")
     assert user.pilot_id.present?
     assert_equal "Регистрируемый Пилот", user.pilot.name
+    assert_match(/Письмо с приветствием отправлено/, flash[:notice])
+  ensure
+    ENV["SMTP_ADDRESS"] = previous
+  end
+
+  test "registration without smtp does not claim a welcome email" do
+    previous = ENV["SMTP_ADDRESS"]
+    ENV.delete("SMTP_ADDRESS")
+    assert_no_enqueued_emails do
+      post users_url, params: {
+        user: {
+          name: "Без Почты",
+          email: "no-smtp@example.com",
+          password: "password123",
+          password_confirmation: "password123"
+        }
+      }
+    end
+    assert_redirected_to profile_path
+    assert_match(/не отправлено/, flash[:notice])
+    assert_no_match(/Письмо с приветствием отправлено/, flash[:notice].to_s)
+  ensure
+    ENV["SMTP_ADDRESS"] = previous
   end
 
   test "registration ignores role parameter" do

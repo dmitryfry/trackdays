@@ -14,8 +14,15 @@ class BookingController < ApplicationController
     @booking = SimBooking.new(booking_params)
     @booking.user = current_user
     if @booking.save
-      BookingMailer.confirmation(@booking).deliver_later if @booking.customer_email.present?
-      redirect_to booking_path, notice: "Заявка на бронирование принята. Статус появится в профиле. Оплата на стойке клуба."
+      notice = "Заявка на бронирование принята. Статус появится в профиле. Оплата на стойке клуба."
+      if @booking.customer_email.present?
+        if ApplicationMailer.delivery_configured?
+          BookingMailer.confirmation(@booking).deliver_later
+        else
+          notice = "Заявка на бронирование принята. Письмо не отправлено: почта не настроена. Оплата на стойке клуба."
+        end
+      end
+      redirect_to booking_path, notice: notice
     else
       reload_index_for_error
       render :index, status: :unprocessable_entity

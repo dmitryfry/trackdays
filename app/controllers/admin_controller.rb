@@ -84,14 +84,14 @@ class AdminController < ApplicationController
       return redirect_to admin_path, alert: "Отменённую бронь подтверждать нельзя."
     end
     @booking.update!(status: "confirmed")
-    BookingMailer.confirmed(@booking).deliver_later if @booking.customer_email.present?
+    BookingMailer.confirmed(@booking).deliver_later if @booking.customer_email.present? && ApplicationMailer.delivery_configured?
     redirect_to admin_path, notice: "Бронь #{@booking.customer_name} подтверждена."
   end
 
   def cancel_booking
     @booking = SimBooking.find(params[:id])
     @booking.update!(status: "cancelled")
-    BookingMailer.cancellation(@booking).deliver_later if @booking.customer_email.present?
+    BookingMailer.cancellation(@booking).deliver_later if @booking.customer_email.present? && ApplicationMailer.delivery_configured?
     redirect_to admin_path, notice: "Бронь #{@booking.customer_name} отменена."
   end
 
