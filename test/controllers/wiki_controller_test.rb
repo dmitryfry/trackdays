@@ -22,7 +22,7 @@ class WikiControllerTest < ActionDispatch::IntegrationTest
   def unstub_gemini
     GeminiService.singleton_class.class_eval do
       return unless method_defined?(:get_racing_advice_original)
-      define_method(:get_racing_advice) { |question| get_racing_advice_original(question) }
+      alias_method :get_racing_advice, :get_racing_advice_original
       remove_method :get_racing_advice_original
     end
   rescue StandardError
@@ -46,6 +46,19 @@ class WikiControllerTest < ActionDispatch::IntegrationTest
     assert_raises(ActionController::UrlGenerationError) do
       get wiki_knowledge_url("hacking")
     end
+  end
+
+  test "ask without a question is a client error, not a crash" do
+    assert_no_difference("WikiConversation.count") do
+      post wiki_ask_url, params: {}
+    end
+    assert_response :bad_request
+    assert_equal "Вопрос не может быть пустым", JSON.parse(response.body)["error"]
+
+    assert_no_difference("WikiConversation.count") do
+      post wiki_ask_url, params: { question: "   " }
+    end
+    assert_response :bad_request
   end
 
   test "ask saves conversation for logged-in user" do

@@ -10,8 +10,7 @@ class WikiController < ApplicationController
   end
 
   def ask
-    # Handle both JSON and form data
-    question = params[:question] || JSON.parse(request.body.read)['question']
+    question = extract_question
 
     if question.blank?
       render json: { error: 'Вопрос не может быть пустым' }, status: :bad_request
@@ -36,6 +35,21 @@ class WikiController < ApplicationController
   end
 
   private
+
+  # JSON-тело уже разобрано в params. Запасной разбор не должен ронять экшен,
+  # если пришло пустое или не-JSON тело формы.
+  def extract_question
+    value = params[:question]
+    return value if value.present?
+
+    raw = request.raw_post.to_s
+    return if raw.blank?
+
+    parsed = JSON.parse(raw)
+    parsed.is_a?(Hash) ? parsed["question"] : nil
+  rescue JSON::ParserError
+    nil
+  end
 
   # История видна самому пользователю; для гостей — по их IP
   def recent_conversations
