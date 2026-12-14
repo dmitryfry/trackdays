@@ -26,6 +26,20 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     get root_url
     assert_response :success
     assert_no_match(/animate-pulse/, response.body)
+    assert_no_match(/bg-emerald-400/, response.body)
+  end
+
+  test "home counters do not invent precision or an always-on engineer" do
+    get root_url
+    assert_response :success
+    assert_match "#{LapResult.count}", response.body
+    assert_no_match(/0\.001/, response.body)
+    if GeminiService.configured?
+      assert_match "24/7", response.body
+    else
+      assert_no_match(/24\/7/, response.body)
+      assert_match "Модель не подключена", response.body
+    end
   end
 
   test "menu opens news and videos separately" do

@@ -8,6 +8,10 @@ class GeminiService
   API_KEY = ENV['GEMINI_API_KEY'] || ''
   API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent'
 
+  def self.configured?
+    API_KEY.present?
+  end
+
   def self.get_racing_advice(user_question)
     raise Unavailable, "Ключ Gemini не настроен." if API_KEY.blank?
 
