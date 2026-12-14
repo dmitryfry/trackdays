@@ -24,6 +24,7 @@ Rails.application.routes.draw do
   patch 'admin/bookings/:id/confirm', to: 'admin#confirm_booking', as: :admin_booking_confirm
   patch 'admin/bookings/:id/cancel', to: 'admin#cancel_booking', as: :admin_booking_cancel
   post 'admin/timing/import', to: 'admin#import_laps', as: :admin_timing_import
+  patch 'admin/timing/:id/finish', to: 'admin#finish_timing_session', as: :admin_timing_finish
   post 'admin/servers/poll', to: 'admin#poll_servers', as: :admin_servers_poll
   patch 'admin/servers/:id', to: 'admin#update_server', as: :admin_server_update
   get 'admin/media/videos/new', to: 'admin#new_video', as: :new_admin_video

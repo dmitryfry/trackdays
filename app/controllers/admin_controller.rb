@@ -174,6 +174,12 @@ class AdminController < ApplicationController
     redirect_to admin_path, alert: "Ошибка импорта протокола: #{e.message}"
   end
 
+  def finish_timing_session
+    session = TimingSession.find(params[:id])
+    session.update!(status: "finished")
+    redirect_to timing_session_path(session), notice: "Сессия «#{session.name}» завершена и снята с эфира."
+  end
+
   private
 
   def set_event

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_02_111000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_14_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -420,7 +420,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_02_111000) do
     t.string "status", default: "live", null: false
     t.string "weather_temp"
     t.string "track_temp"
-    t.string "condition", default: "Сухо"
+    t.string "condition"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["event_id"], name: "index_timing_sessions_on_event_id"

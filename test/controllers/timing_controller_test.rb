@@ -65,6 +65,59 @@ class TimingControllerTest < ActionDispatch::IntegrationTest
     assert response.body.include?("setInterval(poll, 6000)")
   end
 
+  test "stale live session drops the on-air badge" do
+    @lap.update_columns(created_at: 20.minutes.ago)
+    @timing_session.update_columns(started_at: 30.minutes.ago)
+
+    get timing_url
+    assert_response :success
+    assert_equal "finished", @timing_session.reload.status
+    assert_select "span", text: /В эфире/, count: 0
+    assert_not_includes response.body, "+22°C"
+    assert_not_includes response.body, "Сухо"
+  end
+
+  test "blank weather stays blank" do
+    get timing_session_url(@timing_session)
+    assert_response :success
+    assert_not_includes response.body, "+22°C"
+    assert_not_includes response.body, "+28°C"
+    assert_not_includes response.body, "+29°C"
+    assert_not_includes response.body, "Сухо"
+  end
+
+  test "green sector legend matches cells that are not the session best" do
+    other = Pilot.create!(name: "Второй Пилот", car: "Audi RS3")
+    LapResult.create!(
+      timing_session: @timing_session,
+      pilot: other,
+      lap_number: 1,
+      lap_time: 110.0,
+      sector_1_time: 40.0,
+      sector_2_time: 40.0,
+      sector_3_time: 30.0,
+      is_valid: true
+    )
+
+    get timing_session_url(@timing_session)
+    assert_response :success
+    assert_includes response.body, "Зеленый: не лучший сектор сессии"
+    assert_select "td.text-purple-600", minimum: 1
+    assert_select "td.text-emerald-600", minimum: 1
+  end
+
+  test "admin can finish a live session" do
+    admin = User.create!(name: "Админ тайминга", email: "timing-admin@example.com", password: "password123", role: "admin")
+    post login_url, params: { email: admin.email, password: "password123" }
+
+    get timing_session_url(@timing_session)
+    assert_select "form[action=?]", admin_timing_finish_path(@timing_session)
+
+    patch admin_timing_finish_path(@timing_session)
+    assert_redirected_to timing_session_path(@timing_session)
+    assert_equal "finished", @timing_session.reload.status
+  end
+
   test "finished session page has no polling client or live indicator" do
     @timing_session.update!(status: "finished")
     get timing_session_url(@timing_session)
