@@ -4,7 +4,7 @@
     <div class="flex flex-col md:flex-row justify-between md:items-center gap-6">
       <div class="flex items-center gap-5">
         <div class="w-20 h-20 bg-slate-800 border-2 border-red-600 rounded-2xl flex items-center justify-center font-mono text-3xl font-black text-white shadow-xl shadow-red-600/20">
-          #<%= @pilot.racing_number || "99" %>
+          <%= @pilot.racing_number.present? ? "##{@pilot.racing_number}" : "—" %>
         </div>
         <div>
           <div class="flex items-center gap-3">
@@ -16,7 +16,7 @@
             <% end %>
           </div>
           <div class="text-sm text-slate-400 mt-1">
-            <%= @pilot.hometown || "Москва" %> • Автомобиль: <span class="text-slate-200 font-semibold"><%= @pilot.car %></span> • Класс: <span class="text-slate-200 font-semibold"><%= @pilot.pilot_class %></span>
+            <% if @pilot.hometown.present? %><%= @pilot.hometown %> • <% end %>Автомобиль: <span class="text-slate-200 font-semibold"><%= @pilot.car %></span> • Класс: <span class="text-slate-200 font-semibold"><%= @pilot.pilot_class %></span>
           </div>
         </div>
       </div>
@@ -75,7 +75,11 @@
           <% end %>
         </div>
       <% else %>
-        <div class="text-slate-500 text-xs">Лучшее подтвержденное время: <span class="font-mono text-white"><%= @pilot.best_lap || "1:52.410" %></span></div>
+        <% if @pilot.best_lap.present? %>
+          <div class="text-slate-500 text-xs">Лучшее подтвержденное время: <span class="font-mono text-white"><%= @pilot.best_lap %></span></div>
+        <% else %>
+          <div class="text-slate-500 text-xs">Подтверждённых кругов пока нет.</div>
+        <% end %>
       <% end %>
     </div>
 

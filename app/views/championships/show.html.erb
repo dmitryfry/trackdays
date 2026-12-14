@@ -32,8 +32,8 @@
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition">
           <div class="flex justify-between items-start text-xs">
             <span class="text-red-500 font-bold uppercase">Этап <%= stage.stage_number %></span>
-            <span class="px-2 py-0.5 rounded font-medium <%= stage.status == 'completed' ? 'bg-slate-800 text-slate-400' : 'bg-emerald-500/10 text-emerald-400' %>">
-              <%= stage.status == 'completed' ? 'Завершен' : 'Предстоящий' %>
+            <span class="px-2 py-0.5 rounded font-medium <%= stage.finished? ? 'bg-slate-800 text-slate-400' : 'bg-emerald-500/10 text-emerald-400' %>">
+              <%= stage.finished? ? "Завершен" : "Предстоящий" %>
             </span>
           </div>
           <h3 class="font-bold text-white mt-2 text-base"><%= stage.title %></h3>
