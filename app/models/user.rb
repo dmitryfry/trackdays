@@ -21,6 +21,13 @@ class User < ApplicationRecord
 
   RESET_TOKEN_TTL = 30.minutes
 
+  def ensure_pilot!
+    return pilot if pilot
+    created = Pilot.create!(name: name.presence || email)
+    update!(pilot: created)
+    created
+  end
+
   def role_title
     case role
     when "admin" then "Администратор"

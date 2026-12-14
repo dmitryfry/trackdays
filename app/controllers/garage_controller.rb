@@ -1,4 +1,6 @@
 class GarageController < ApplicationController
+  before_action :require_user, only: [:new, :create, :create_logbook_entry]
+
   def index
     @cars = GarageCar.includes(:pilot, :logbook_entries)
     @car_of_the_week = GarageCar.car_of_the_week.first || @cars.first
@@ -36,6 +38,7 @@ class GarageController < ApplicationController
 
   def create
     @car = GarageCar.new(garage_car_params)
+    @car.pilot = current_user.ensure_pilot!
     if @car.save
       redirect_to garage_car_path(@car), notice: "Автомобиль успешно добавлен в Гараж!"
     else
@@ -45,6 +48,10 @@ class GarageController < ApplicationController
 
   def create_logbook_entry
     @car = GarageCar.find(params[:id])
+    unless @car.manageable_by?(current_user)
+      redirect_to garage_car_path(@car), alert: "Бортжурнал может пополнять только владелец."
+      return
+    end
     @entry = @car.logbook_entries.build(logbook_entry_params)
     if @entry.save
       redirect_to garage_car_path(@car), notice: "Запись в бортжурнал добавлена!"
@@ -56,7 +63,7 @@ class GarageController < ApplicationController
   private
 
   def garage_car_params
-    params.require(:garage_car).permit(:pilot_id, :make, :model, :year, :car_class, :mass_kg, :power_hp, :drivetrain, :specs, :image_url, :image, :for_rent)
+    params.require(:garage_car).permit(:make, :model, :year, :car_class, :mass_kg, :power_hp, :drivetrain, :specs, :image_url, :image, :for_rent)
   end
 
   def logbook_entry_params

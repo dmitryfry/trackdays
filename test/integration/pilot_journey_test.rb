@@ -48,6 +48,7 @@ class PilotJourneyTest < ActionDispatch::IntegrationTest
 
     car = GarageCar.find_by(model: "Cayman GT4 Clubsport")
     assert_not_nil car
+    assert_equal created_user.reload.pilot_id, car.pilot_id
     assert_redirected_to garage_car_url(car)
     follow_redirect!
     assert_response :success

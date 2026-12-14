@@ -55,7 +55,7 @@ class GpsDynoController < ApplicationController
       run_date: Date.current,
       chart_data: calc[:chart],
       source_file_name: filename,
-      pilot: current_user.pilot,
+      pilot: current_user.ensure_pilot!,
       garage_car: owned_garage_car(params[:garage_car_id]),
       is_demo: is_demo
     )
@@ -72,7 +72,7 @@ class GpsDynoController < ApplicationController
 
   # Машины гаража, привязанные к пилоту текущего пользователя
   def current_user_pilot_cars
-    @current_user_pilot_cars ||= current_user.pilot ? current_user.pilot.garage_cars : GarageCar.none
+    @current_user_pilot_cars ||= current_user.ensure_pilot!.garage_cars
   end
 
   def owned_garage_car(garage_car_id)
