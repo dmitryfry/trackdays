@@ -3,17 +3,12 @@ class EventRegistrationsController < ApplicationController
   before_action :set_event
 
   def create
-    registration = EventRegistration.find_by(user: current_user, event: @event)
-    if registration&.active?
+    case @event.register!(current_user)
+    when :already
       redirect_to calendar_path, alert: "Вы уже записаны на это событие."
-    elsif !@event.registration_open?
+    when :closed
       redirect_to calendar_path, alert: "Запись закрыта: мест нет или событие уже прошло."
     else
-      if registration
-        registration.update!(status: "active")
-      else
-        EventRegistration.create!(user: current_user, event: @event)
-      end
       EventMailer.track_day_registration(@event, current_user).deliver_later
       redirect_to calendar_path, notice: "Вы записаны на «#{@event.title}»!"
     end
