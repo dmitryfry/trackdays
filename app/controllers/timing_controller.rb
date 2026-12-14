@@ -1,11 +1,13 @@
 class TimingController < ApplicationController
   def index
+    TimingSession.finish_stale!
     @live_sessions = TimingSession.includes(:track).live_now
     @recent_sessions = TimingSession.includes(:track).where.not(status: "live").recent.limit(10)
     @tracks = Track.all
   end
 
   def show
+    TimingSession.finish_stale!
     @session = TimingSession.includes(:track, lap_results: :pilot).find(params[:id])
     @lap_results = @session.lap_results.order(lap_time: :asc)
     
@@ -16,6 +18,7 @@ class TimingController < ApplicationController
   end
 
   def live_feed
+    TimingSession.finish_stale!
     @session = TimingSession.includes(lap_results: :pilot).find(params[:id])
     results = @session.lap_results.order(lap_time: :asc).map do |r|
       {
