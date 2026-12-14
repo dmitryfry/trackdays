@@ -27,6 +27,11 @@ class MarketListing < ApplicationRecord
   }
 
   # Владелец (по прямой связи user или по pilot-связке) либо админ
+  def verified_garage?
+    return false unless garage_car && user&.pilot_id
+    garage_car.pilot_id == user.pilot_id
+  end
+
   def manageable_by?(user)
     return false if user.nil?
     return true if user.role == "admin"

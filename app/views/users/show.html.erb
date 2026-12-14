@@ -66,6 +66,9 @@
                       class: "text-[11px] px-2.5 py-1.5 bg-slate-800 hover:bg-emerald-700 text-slate-300 rounded-lg font-semibold transition-colors" %>
                 <%= button_to "Снять", market_listing_status_path(listing), params: { status: "paused" }, method: :patch,
                       class: "text-[11px] px-2.5 py-1.5 bg-slate-800 hover:bg-red-700 text-slate-300 rounded-lg font-semibold transition-colors" %>
+              <% else %>
+                <%= button_to "Вернуть в каталог", market_listing_status_path(listing), params: { status: "active" }, method: :patch,
+                      class: "text-[11px] px-2.5 py-1.5 bg-slate-800 hover:bg-cyan-700 text-slate-300 rounded-lg font-semibold transition-colors" %>
               <% end %>
             </div>
           </div>

@@ -1,23 +1,23 @@
 class MarketController < ApplicationController
   before_action :set_categories
+  before_action :require_user, only: [:new, :create]
   before_action :set_listing, only: [:show, :edit, :update, :destroy, :update_status]
   before_action :authorize_listing_owner, only: [:edit, :update, :destroy, :update_status]
 
   def index
     @categories = MarketCategory.all
-    @listings = MarketListing.order(created_at: :desc)
-
-    @listings = @listings.by_category(params[:category_id]) if params[:category_id].present?
-    @listings = @listings.by_deal_type(params[:deal_type]) if params[:deal_type].present?
-    @listings = @listings.by_city(params[:city]) if params[:city].present?
-    @listings = @listings.search_query(params[:q]) if params[:q].present?
+    scoped = MarketListing.order(created_at: :desc)
+    scoped = scoped.by_category(params[:category_id]) if params[:category_id].present?
+    scoped = scoped.by_city(params[:city]) if params[:city].present?
+    scoped = scoped.search_query(params[:q]) if params[:q].present?
 
     @deal_counts = {
-      all: MarketListing.active.count,
-      sale: MarketListing.active.sales.count,
-      rent: MarketListing.active.rents.count,
-      want: MarketListing.active.wants.count
+      all: scoped.count,
+      sale: scoped.sales.count,
+      rent: scoped.rents.count,
+      want: scoped.wants.count
     }
+    @listings = params[:deal_type].present? ? scoped.by_deal_type(params[:deal_type]) : scoped
   end
 
   def show
@@ -29,14 +29,13 @@ class MarketController < ApplicationController
 
   def new
     @listing = MarketListing.new
-    @garage_cars = GarageCar.all
-    @pilots = Pilot.all
+    prepare_form_data
   end
 
   def create
     @listing = MarketListing.new(listing_params)
-    @listing.user = current_user if logged_in?
-    if @listing.save
+    @listing.user = current_user
+    if garage_car_allowed? && @listing.save
       redirect_to market_listing_path(@listing), notice: "Объявление успешно опубликовано на маркетплейсе!"
     else
       prepare_form_data
@@ -49,7 +48,8 @@ class MarketController < ApplicationController
   end
 
   def update
-    if @listing.update(listing_params)
+    @listing.assign_attributes(listing_params)
+    if garage_car_allowed? && @listing.save
       redirect_to market_listing_path(@listing), notice: "Объявление обновлено."
     else
       prepare_form_data
@@ -69,7 +69,7 @@ class MarketController < ApplicationController
     if MarketListing::STATUSES.include?(status)
       @listing.update!(status: status)
       label = { "sold" => "продано", "paused" => "снято", "active" => "возвращено в каталог" }[status]
-      redirect_to market_path, notice: "Объявление «#{@listing.title}» — #{label}."
+      redirect_back fallback_location: market_path, notice: "Объявление «#{@listing.title}» — #{label}."
     else
       redirect_to market_path, alert: "Неизвестный статус."
     end
@@ -88,8 +88,15 @@ class MarketController < ApplicationController
   end
 
   def prepare_form_data
-    @garage_cars = GarageCar.all
+    @garage_cars = current_user&.pilot ? current_user.pilot.garage_cars.order(:make, :model) : GarageCar.none
     @pilots = Pilot.all
+  end
+
+  def garage_car_allowed?
+    return true if @listing.garage_car_id.blank?
+    return true if @garage_cars&.exists?(id: @listing.garage_car_id) || current_user&.pilot&.garage_cars&.exists?(id: @listing.garage_car_id)
+    @listing.errors.add(:garage_car_id, "можно привязать только свою машину")
+    false
   end
 
   def set_categories
