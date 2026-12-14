@@ -47,19 +47,26 @@ class AcServerStatusPollerTest < ActiveSupport::TestCase
     assert_equal "ks_nring", @server.track_name
   end
 
-  test "non-2xx response marks server offline" do
+  test "non-2xx response keeps the last online snapshot" do
     poller_with(code: "503", body: "").poll!
     @server.reload
-    assert_equal "offline", @server.status
-    assert_equal 0, @server.online_drivers
+    assert_equal "online", @server.status
+    assert_equal 4, @server.online_drivers
   end
 
-  test "network error marks server offline without raising" do
+  test "empty body keeps the last online snapshot" do
+    poller_with(code: "200", body: "").poll!
+    @server.reload
+    assert_equal "online", @server.status
+    assert_equal 4, @server.online_drivers
+  end
+
+  test "network error keeps the last online snapshot without raising" do
     failing = AcServerStatusPoller.new(@server, fetcher: ->(_url) { raise Errno::ECONNREFUSED })
     failing.poll!
 
     @server.reload
-    assert_equal "offline", @server.status
-    assert_equal 0, @server.online_drivers
+    assert_equal "online", @server.status
+    assert_equal 4, @server.online_drivers
   end
 end

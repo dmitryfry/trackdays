@@ -5,7 +5,7 @@
 # "Result", и плоский JSON). Точный путь API настраивается через
 # переменную окружения AC_API_PATH (по умолчанию /api/info).
 #
-# Любая ошибка сети/парсинга — сервер помечается офлайн без исключений.
+# Ошибка сети, не-2xx и пустое тело не затирают последний успешный онлайн.
 class AcServerStatusPoller
   Result = Struct.new(:server, :status, :drivers, :capacity, :track, :config, keyword_init: true)
 
@@ -27,11 +27,9 @@ class AcServerStatusPoller
     code, body = @fetcher.call(api_url)
     if code.to_s.start_with?("2") && body.present?
       apply(parse(body))
-    else
-      mark_offline
     end
   rescue StandardError
-    mark_offline
+    nil
   ensure
     @server.touch
   end
@@ -79,10 +77,6 @@ class AcServerStatusPoller
     attrs[:track_name] = result.track if result.track.present?
     attrs[:track_config] = result.config if result.config.present?
     @server.update!(attrs)
-  end
-
-  def mark_offline
-    @server.update!(status: "offline", online_drivers: 0)
   end
 
   def int_of(payload, keys)
