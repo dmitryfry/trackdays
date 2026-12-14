@@ -4,6 +4,12 @@
     <p class="text-slate-400 text-sm mt-1">Загрузите CSV-лог с Dragy или RaceChrono, либо выполните тестовый расчет по параметрам авто.</p>
   </div>
 
+  <% if @run&.errors&.any? %>
+    <div class="p-3 bg-rose-950/80 border border-rose-800 text-rose-200 rounded-xl text-sm">
+      <%= @run.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
   <%= form_with url: "/power", method: :post, multipart: true, class: "space-y-6 bg-slate-900 border border-slate-800 rounded-xl p-6" do |f| %>
     <div>
       <label class="block text-sm font-medium text-slate-300 mb-1">Название замера / Спецификация</label>

@@ -88,6 +88,27 @@ class GpsDynoControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "ДЕМО"
   end
 
+  test "unrecognized csv is not saved as a real run" do
+    login_as(@user)
+    file = Rack::Test::UploadedFile.new(StringIO.new("latitude,longitude,speed\n55.75,37.62,80\n55.76,37.63,95\n"), "text/csv", original_filename: "track.csv")
+    assert_no_difference("GpsDynoRun.count") do
+      post "/power", params: { title: "Кривой GPS", car_model: "BMW", car_mass_kg: 1500, log_file: file }
+    end
+    assert_response :unprocessable_entity
+    assert_includes response.body, "не похож на лог"
+  end
+
+  test "weak real log is not raised to 150 hp" do
+    login_as(@user)
+    csv = "time,speed\n0,10\n5,12\n10,14\n"
+    file = Rack::Test::UploadedFile.new(StringIO.new(csv), "text/csv", original_filename: "weak.csv")
+    post "/power", params: { title: "Слабый разгон", car_model: "Городской", car_mass_kg: 1200, log_file: file }
+    run = GpsDynoRun.last
+    assert_not run.demo?
+    assert_operator run.calculated_hp, :<, 150
+    assert_operator run.calculated_torque_nm, :<, 200
+  end
+
   test "foreign garage car is not linked" do
     login_as(@user)
     post "/power", params: {

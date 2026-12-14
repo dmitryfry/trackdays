@@ -28,6 +28,13 @@ class GpsDynoController < ApplicationController
       content = params[:log_file].read
       points = GpsDynoCalculator.parse_csv(content)
       filename = params[:log_file].original_filename
+      if points.size < 2
+        @run = GpsDynoRun.new
+        @run.errors.add(:base, "Файл не похож на лог time/speed Dragy или RaceChrono")
+        @garage_cars = current_user_pilot_cars
+        render :new, status: :unprocessable_entity
+        return
+      end
     end
 
     # Симулированный 100-200 замер без CSV — помечаем как демо
@@ -49,8 +56,8 @@ class GpsDynoController < ApplicationController
       title: params[:title].presence || "#{params[:car_model]} Dyno Run",
       car_model: params[:car_model].presence || "Гоночный автомобиль",
       car_mass_kg: mass,
-      calculated_hp: [calc[:hp], 150].max,
-      calculated_torque_nm: [calc[:torque_nm], 200].max,
+      calculated_hp: calc[:hp],
+      calculated_torque_nm: calc[:torque_nm],
       standard: "SAE J1349",
       run_date: Date.current,
       chart_data: calc[:chart],
