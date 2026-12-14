@@ -60,6 +60,36 @@ class SimracingControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: /Лидерборд виртуальных времен/
   end
 
+  test "all tracks ranks each circuit separately" do
+    short_track = Track.create!(name: "Картинг AAA")
+    long_track = Track.create!(name: "Кольцо BBB")
+    SimLapRecord.create!(driver_name: "Быстрый Картинг", car_name: "Kart", lap_time: 45.2, record_date: Date.current, track: short_track)
+    SimLapRecord.create!(driver_name: "Длинный Круг", car_name: "GT3", lap_time: 132.4, record_date: Date.current, track: long_track)
+    slower = SimLapRecord.create!(driver_name: "Второй на кольце", car_name: "GT3", lap_time: 140.1, record_date: Date.current, track: long_track)
+
+    get sim_leaderboard_url
+    assert_response :success
+    assert_select "h2", text: "Картинг AAA"
+    assert_select "h2", text: "Кольцо BBB"
+    assert_select "tr", text: /Быстрый Картинг/ do
+      assert_select "td", text: "1"
+    end
+    assert_select "tr", text: /Длинный Круг/ do
+      assert_select "td", text: "1"
+    end
+    assert_select "tr", text: /Второй на кольце/ do
+      assert_select "td", text: "2"
+    end
+
+    get sim_leaderboard_url(track_id: long_track.id)
+    assert_response :success
+    assert_select "h2", text: "Кольцо BBB"
+    assert_select "h2", text: "Картинг AAA", count: 0
+    assert_select "tr", text: /Длинный Круг/
+    assert_select "tr", text: /#{slower.driver_name}/
+    assert_select "tr", text: /Быстрый Картинг/, count: 0
+  end
+
   test "should get mods page" do
     get sim_mods_url
     assert_response :success
