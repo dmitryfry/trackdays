@@ -12,7 +12,7 @@
   
   <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
     <% @tracks.each do |track| %>
-      <div class="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm dark:shadow-none hover:shadow-xl transition-all flex flex-col justify-between group">
+      <div id="track-<%= track.id %>" class="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm dark:shadow-none hover:shadow-xl transition-all flex flex-col justify-between group">
         <div>
           <div class="h-52 overflow-hidden relative bg-slate-100 dark:bg-slate-950">
             <img 

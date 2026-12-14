@@ -430,8 +430,54 @@
           searchModal.classList.add('hidden');
           if (searchInput) searchInput.value = '';
           if (searchResults) {
-            searchResults.innerHTML = '<div class="text-center text-slate-400 py-8">Начните вводить для поиска по всей платформе...</div>';
+            showSearchMessage('Начните вводить для поиска по всей платформе...', 'text-center text-slate-400 py-8');
           }
+        }
+
+        function showSearchMessage(text, className) {
+          if (!searchResults) return;
+          searchResults.replaceChildren();
+          const div = document.createElement('div');
+          div.className = className;
+          div.textContent = text;
+          searchResults.appendChild(div);
+        }
+
+        function safeSearchUrl(url) {
+          if (typeof url !== 'string' || !url.startsWith('/') || url.startsWith('//')) return null;
+          return url;
+        }
+
+        function renderSearchResults(results) {
+          searchResults.replaceChildren();
+          const wrap = document.createElement('div');
+          wrap.className = 'space-y-1';
+          results.forEach(function(item) {
+            const href = safeSearchUrl(item.url);
+            if (!href) return;
+            const link = document.createElement('a');
+            link.href = href;
+            link.className = 'flex items-center justify-between p-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group';
+
+            const textWrap = document.createElement('div');
+            const title = document.createElement('div');
+            title.className = 'font-medium text-slate-900 dark:text-white group-hover:text-racing-red';
+            title.textContent = item.title == null ? '' : String(item.title);
+            const subtitle = document.createElement('div');
+            subtitle.className = 'text-xs text-slate-500 dark:text-slate-400';
+            subtitle.textContent = item.subtitle == null ? '' : String(item.subtitle);
+            textWrap.appendChild(title);
+            textWrap.appendChild(subtitle);
+
+            const badge = document.createElement('span');
+            badge.className = 'text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 font-mono uppercase';
+            badge.textContent = item.type == null ? '' : String(item.type);
+
+            link.appendChild(textWrap);
+            link.appendChild(badge);
+            wrap.appendChild(link);
+          });
+          searchResults.appendChild(wrap);
         }
 
         if (openBtn) openBtn.addEventListener('click', openSearch);
@@ -463,38 +509,25 @@
             clearTimeout(debounceTimer);
             const query = searchInput.value.trim();
             if (query.length < 2) {
-              searchResults.innerHTML = '<div class="text-center text-slate-400 py-8">Введите минимум 2 символа...</div>';
+              showSearchMessage('Введите минимум 2 символа...', 'text-center text-slate-400 py-8');
               return;
             }
 
             debounceTimer = setTimeout(() => {
-              searchResults.innerHTML = '<div class="text-center text-slate-400 py-4">Поиск...</div>';
+              showSearchMessage('Поиск...', 'text-center text-slate-400 py-4');
               fetch('/search?q=' + encodeURIComponent(query), {
                 headers: { 'Accept': 'application/json' }
               })
               .then(res => res.json())
               .then(data => {
-                if (data.results.length === 0) {
-                  searchResults.innerHTML = '<div class="text-center text-slate-400 py-8">Ничего не найдено</div>';
+                if (!data.results || data.results.length === 0) {
+                  showSearchMessage('Ничего не найдено', 'text-center text-slate-400 py-8');
                   return;
                 }
-                let html = '<div class="space-y-1">';
-                data.results.forEach(item => {
-                  html += `
-                    <a href="${item.url}" class="flex items-center justify-between p-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
-                      <div>
-                        <div class="font-medium text-slate-900 dark:text-white group-hover:text-racing-red">${item.title}</div>
-                        <div class="text-xs text-slate-500 dark:text-slate-400">${item.subtitle || ''}</div>
-                      </div>
-                      <span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 font-mono uppercase">${item.type}</span>
-                    </a>
-                  `;
-                });
-                html += '</div>';
-                searchResults.innerHTML = html;
+                renderSearchResults(data.results);
               })
               .catch(() => {
-                searchResults.innerHTML = '<div class="text-center text-red-500 py-4">Ошибка поиска</div>';
+                showSearchMessage('Ошибка поиска', 'text-center text-red-500 py-4');
               });
             }, 250);
           });

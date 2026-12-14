@@ -20,7 +20,7 @@
   <div class="space-y-4">
     <% if @events.any? %>
       <% @events.each do |event| %>
-        <div class="bg-white dark:bg-racing-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 hover:border-racing-red/60 dark:hover:border-racing-red/60 shadow-sm hover:shadow-lg transition-all group">
+        <div id="event-<%= event.id %>" class="bg-white dark:bg-racing-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 hover:border-racing-red/60 dark:hover:border-racing-red/60 shadow-sm hover:shadow-lg transition-all group">
           <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5">
             <div class="flex-grow space-y-2.5">
               <div class="flex flex-wrap items-center gap-2">
