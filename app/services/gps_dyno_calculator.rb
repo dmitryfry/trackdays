@@ -60,26 +60,56 @@ class GpsDynoCalculator
     }
   end
 
+  TIME_HEADERS = ["time", "time s", "elapsed", "elapsed time", "timestamp", "время", "t"].freeze
+  SPEED_HEADERS = ["speed", "speed kmh", "gps speed", "velocity", "км/ч", "km/h", "скорость"].freeze
+
+  # Только явные колонки time/speed (Dragy, RaceChrono) или ровно два числовых столбца.
+  # Широкий файл с широтой и долготой не становится кривой разгона.
   def self.parse_csv(content)
-    points = []
-    lines = content.strip.split(/\r?\n/)
-    
-    # Try detecting Dragy or RaceChrono format
-    # Simple parser: look for time and speed columns
-    header_idx = lines.find_index { |l| l.downcase.include?("speed") || l.downcase.include?("время") || l.downcase.include?("км/ч") }
-    start_line = header_idx ? header_idx + 1 : 0
+    rows = content.to_s.strip.split(/\r?\n/).reject(&:blank?).map { |line| line.split(/[;,\t]/).map(&:strip) }
+    return [] if rows.empty?
 
-    lines[start_line..].each do |line|
-      parts = line.split(/[;,\t]/).map(&:strip)
-      next if parts.size < 2
-
-      # Try parsing first two numeric values
-      nums = parts.map { |p| p.tr(",", ".").to_f }.select { |n| n >= 0 }
-      next if nums.size < 2
-
-      points << { time_s: nums[0], speed_kmh: nums[1] }
+    time_idx, speed_idx = header_indexes(rows.first)
+    data = if time_idx && speed_idx
+      rows.drop(1)
+    elsif two_numeric_columns?(rows)
+      time_idx, speed_idx = 0, 1
+      rows
+    else
+      return []
     end
 
+    points = []
+    data.each do |parts|
+      time = numeric_cell(parts[time_idx])
+      speed = numeric_cell(parts[speed_idx])
+      next if time.nil? || speed.nil? || time.negative? || speed.negative?
+      points << { time_s: time, speed_kmh: speed }
+    end
     points
   end
+
+  def self.header_indexes(header)
+    names = header.map { |cell| normalize_header(cell) }
+    time_idx = names.index { |name| TIME_HEADERS.include?(name) }
+    speed_idx = names.index { |name| SPEED_HEADERS.include?(name) }
+    return [nil, nil] unless time_idx && speed_idx && time_idx != speed_idx
+    [time_idx, speed_idx]
+  end
+
+  def self.normalize_header(cell)
+    cell.to_s.downcase.gsub(/\(.*?\)/, "").tr("_", " ").gsub(/\s+/, " ").strip
+  end
+
+  def self.two_numeric_columns?(rows)
+    rows.all? { |row| row.size == 2 && numeric_cell(row[0]) && numeric_cell(row[1]) }
+  end
+
+  def self.numeric_cell(value)
+    return nil if value.blank?
+    text = value.to_s.strip.tr(",", ".")
+    return nil unless text.match?(/\A-?\d+(\.\d+)?\z/)
+    text.to_f
+  end
+  private_class_method :header_indexes, :normalize_header, :two_numeric_columns?, :numeric_cell
 end
