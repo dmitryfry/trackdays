@@ -15,6 +15,14 @@ class MediaVideo < ApplicationRecord
   scope :live_broadcasts, -> { where(category: 'broadcast') }
   scope :tutorials, -> { where(category: 'tutorial') }
 
+  def category_label
+    {
+      "onboard" => "Бортовая",
+      "broadcast" => "Трансляция",
+      "tutorial" => "Урок"
+    }.fetch(category, category)
+  end
+
   private
 
   # Авто-детект платформы по URL (YouTube / VK / Rutube), как в LogbookEntry

@@ -10,7 +10,7 @@ moscow_raceway = Track.find_by(name: 'Moscow Raceway') || Track.create!(
   length_km: 4.07,
   turns: 15,
   difficulty: 'Профи',
-  image_url: 'https://picsum.photos/800/400?random=1',
+  image_url: nil,
   description: 'Трасса высшей категории FIA Grade 1. Техничная, с перепадом высот.',
   source_key: 'mrv',
   official_url: 'https://moscowraceway.ru/'
@@ -22,7 +22,7 @@ igora_drive = Track.find_by(name: 'Igora Drive') || Track.create!(
   length_km: 5.18,
   turns: 20,
   difficulty: 'Профи',
-  image_url: 'https://picsum.photos/800/400?random=2',
+  image_url: nil,
   description: 'Самый современный автодром в России. Быстрые секции и сложные шпильки.',
   source_key: 'igora',
   official_url: 'https://drive-igora.ru/'
@@ -34,7 +34,7 @@ adm_raceway = Track.find_by(name: 'ADM Raceway') || Track.create!(
   length_km: 3.27,
   turns: 16,
   difficulty: 'Любитель',
-  image_url: 'https://picsum.photos/800/400?random=3',
+  image_url: nil,
   description: 'Колыбель российского кольца и дрифта.'
 )
 
@@ -44,7 +44,7 @@ nring = Track.find_by(name: 'NRing') || Track.create!(
   length_km: 3.22,
   turns: 12,
   difficulty: 'Любитель',
-  image_url: 'https://picsum.photos/800/400?random=4',
+  image_url: nil,
   description: 'Плоская, но очень быстрая трасса с интересными связками.',
   source_key: 'nring',
   official_url: 'https://nring.ru/'
@@ -56,7 +56,7 @@ smolensk_ring = Track.find_by(name: 'Смоленское кольцо') || Trac
   length_km: 3.36,
   turns: 13,
   difficulty: 'Любитель',
-  image_url: 'https://picsum.photos/800/400?random=5',
+  image_url: nil,
   description: 'Международный автодром под Смоленском. Принимает этапы РСКГ.',
   source_key: 'smolensk',
   official_url: 'https://smolenskring.ru/'
@@ -68,7 +68,7 @@ kazan_canyon = Track.find_by(name: 'KazanRing Canyon') || Track.create!(
   length_km: 3.48,
   turns: 14,
   difficulty: 'Любитель',
-  image_url: 'https://picsum.photos/800/400?random=6',
+  image_url: nil,
   description: 'Горный автодром с перепадом высот.',
   source_key: 'kazan',
   official_url: 'https://kznring.ru/'
@@ -482,7 +482,7 @@ article_data = [
     category: 'guide',
     summary: 'Практический чек-лист для тех, кто выезжает на кольцо впервые: экипировка, техосмотр, разбор трассы, работа с инструктором.',
     content: "Первый трек-день — событие, к которому стоит подготовиться. Начну с экипировки: минимальный набор — шлем класса SA2015 или FIA 8859 (часто дают в прокат), удобные неширокие кроссовки, футболка с длинным рукавом из натуральной ткани.\n\nТехника: техосмотр на трек-днях TrackDays включает уровни тормозной жидкости, износ колодок, давление и остаток протектора шин. Возьмите запасной комплект колодок, если едете больше двух сессий.\n\nНа трассе: первые два выезда — только за инструктором, разучиваем точки торможения и апексы. Не гонитесь за временем: задача первых дней — стабильные чистые круги, а не личник. И обязательно пейте воду: жара и концентрация выматывают быстрее, чем кажется.",
-    cover_image_url: 'https://picsum.photos/1200/630?random=11'
+    cover_image_url: nil
   },
   {
     user: organizer_user,
@@ -490,7 +490,7 @@ article_data = [
     category: 'report',
     summary: '43 экипажа, три группы, солнце и рекорд посещаемости сезона. Отчёт организатора с цифрами и планами.',
     content: "Отчёт о прошедшем трек-дне: 43 экипажа в трёх группах (новички, продвинутые, Time Attack). Погода позволила откатать все шесть слотов без единого красного флага.\n\nОтдельное спасибо команде механиков: два обращения к выездной помощи (замена колодок и правка развала) уложились в обеденный перерыв.\n\nПо обратной связи: 92% участников готовы вернуться. Следующий трек-день на Игоре Драйве — с таблицей расписания на календаре сайта.",
-    cover_image_url: 'https://picsum.photos/1200/630?random=12'
+    cover_image_url: nil
   },
   {
     user: pilot_user,
@@ -498,7 +498,7 @@ article_data = [
     category: 'setup',
     summary: 'Разбор настроек жёсткости, клиренса и антиролл-баров под быструю конфигурацию автодрома с двумя длинными прямыми.',
     content: "Игора Драйв в быстрой конфигурации требует баланса между сцеплением в шпильке и стабильностью на прямых. Мой рабочий сетап для WRX STI: передние пружины 10 кг/мм, задние 8 кг/мм, клиренс 100 мм.\n\nАнтиролл-бары: перед жёстче на два клика от среднего, зад мягче — машина охотнее поворачивает на входе, но следите за перегревом внешнего переднего колеса в длинных связках.\n\nДавления начинаем с 2.2 бар холодными и выходим на 2.4–2.5 в рабочих. Если заднее внешнее уходит выше 2.6 — смягчайте задний ARB.",
-    cover_image_url: 'https://picsum.photos/1200/630?random=13'
+    cover_image_url: nil
   },
   {
     user: admin_user,
@@ -506,7 +506,7 @@ article_data = [
     category: 'news',
     summary: 'Автодром ввёл в эксплуатацию дополнительную связку поворотов: календарь трек-дней обновлён.',
     content: "Автодром Igora Drive ввёл в эксплуатацию дополнительную конфигурацию со связкой поворотов 12–15, увеличивающей полную длину круга до 5.18 км.\n\nДля участников трек-дней это означает новые точки торможения в секторе три: связка техничная, с перепадом высот, стоит отработать её на спокойных кругах.\n\nКалендарь на сайте уже обновлён через автоматический синк с расписанием автодромов.",
-    cover_image_url: 'https://picsum.photos/1200/630?random=14'
+    cover_image_url: nil
   },
   {
     user: pilot_user,
@@ -514,7 +514,7 @@ article_data = [
     category: 'guide',
     summary: 'Позиционирование, торможение и взгляд: разбираем на бортовых видео с пояснениями.',
     content: "Шпилька Igora Drive — место, где теряется больше всего времени. Ошибка первая: поздний вход, из-за которого теряется весь выход. Ошибка вторая: торможение в самой шпильке вместо торможения до неё.\n\nОшибка третья — взгляд. В медленном повороте важно смотреть на точку выхода как можно раньше: руки сами доведут машину.\n\nВ приложении к статье — три бортовых видео: правильный проход и два типовых промаха. Сравнивайте со своими логами трек-дней.",
-    cover_image_url: 'https://picsum.photos/1200/630?random=15'
+    cover_image_url: nil
   },
   {
     user: organizer_user,
@@ -522,7 +522,7 @@ article_data = [
     category: 'news',
     summary: 'Russian Endurance Challenge опубликовал пять этапов, включая 6-часовую гонку на Игоре Драйв.',
     content: "Серия REC опубликовала предварительный календарь: пять этапов от Смоленска до Казани, финал — 6-часовая гонка на выносливость на Igora Drive.\n\nРегистрация экипажей откроется в феврале. Для команд TrackDays действует клубная квота на места в паддоке — детали у организаторов.",
-    cover_image_url: 'https://picsum.photos/1200/630?random=16'
+    cover_image_url: nil
   }
 ].map do |attrs|
   Article.find_by(title: attrs[:title]) || Article.create!(attrs.merge(published: true, published_at: 3.days.ago))
@@ -552,7 +552,7 @@ end
     platform: 'youtube',
     category: 'onboard',
     description: 'Бортовая камера Алексея Петрова, быстрый круг Time Attack.',
-    thumbnail_url: 'https://picsum.photos/640/360?random=21',
+    thumbnail_url: nil,
     track: igora_drive,
     pilot: pilot3
   },
@@ -562,7 +562,7 @@ end
     platform: 'vk',
     category: 'onboard',
     description: 'Сессия быстрой группы, чистый круг без трафика.',
-    thumbnail_url: 'https://picsum.photos/640/360?random=22',
+    thumbnail_url: nil,
     track: moscow_raceway,
     pilot: pilot4
   },
@@ -572,7 +572,7 @@ end
     platform: 'rutube',
     category: 'broadcast',
     description: 'Полная запись гонки СМП РСКГ Туринг, первый этап сезона 2026.',
-    thumbnail_url: 'https://picsum.photos/640/360?random=23',
+    thumbnail_url: nil,
     track: moscow_raceway,
     pilot: nil
   },
@@ -582,7 +582,7 @@ end
     platform: 'youtube',
     category: 'broadcast',
     description: 'Прямой эфир REC, борьба за подиум в последних часах.',
-    thumbnail_url: 'https://picsum.photos/640/360?random=24',
+    thumbnail_url: nil,
     track: smolensk_ring,
     pilot: nil
   },
@@ -592,7 +592,7 @@ end
     platform: 'youtube',
     category: 'tutorial',
     description: 'Инструкторский разбор: вход, апекс, выход и типовые ошибки.',
-    thumbnail_url: 'https://picsum.photos/640/360?random=25',
+    thumbnail_url: nil,
     track: nring,
     pilot: nil
   },
@@ -602,7 +602,7 @@ end
     platform: 'vk',
     category: 'onboard',
     description: 'Первый трек-день Григория Бурлуцкого на кубковой технике.',
-    thumbnail_url: 'https://picsum.photos/640/360?random=26',
+    thumbnail_url: nil,
     track: adm_raceway,
     pilot: pilot2
   }
@@ -679,7 +679,7 @@ end
     author: 'TrackDays Sim Team',
     version: '2.4',
     download_url: 'https://example.com/mods/moscow_raceway_v24.7z',
-    image_url: 'https://picsum.photos/640/360?random=31',
+    image_url: nil,
     description: 'Лазерная развёртка Moscow Raceway, актуальная конфигурация с 2024 года. Совместима с AC 1.16+.'
   },
   {
@@ -688,7 +688,7 @@ end
     author: 'TrackDays Sim Team',
     version: '1.9',
     download_url: 'https://example.com/mods/igora_drive_v19.7z',
-    image_url: 'https://picsum.photos/640/360?random=32',
+    image_url: nil,
     description: 'Быстрая конфигурация Игоры Драйв с перепадами высот и точными поребриками.'
   },
   {
@@ -697,7 +697,7 @@ end
     author: 'SimDreams',
     version: '3.1',
     download_url: 'https://example.com/mods/bmw_m4_gt3_v31.7z',
-    image_url: 'https://picsum.photos/640/360?random=33',
+    image_url: nil,
     description: 'BMW M4 GT3 с актуальным балансом производительности для клубных гонок.'
   },
   {
@@ -706,7 +706,7 @@ end
     author: 'SimDreams',
     version: '2.2',
     download_url: 'https://example.com/mods/porsche_992_gt3r_v22.7z',
-    image_url: 'https://picsum.photos/640/360?random=34',
+    image_url: nil,
     description: 'Porsche 911 GT3 R поколения 992: детальная физика подвески и тормозов.'
   },
   {
@@ -715,7 +715,7 @@ end
     author: 'NightMods RU',
     version: '1.2',
     download_url: 'https://example.com/mods/nring_night_v12.7z',
-    image_url: 'https://picsum.photos/640/360?random=35',
+    image_url: nil,
     description: 'Пакет ночного освещения NRing для вечерних тренировок.'
   }
 ].each do |attrs|

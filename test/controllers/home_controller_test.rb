@@ -18,5 +18,19 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     get root_url
     assert_response :success
     assert_not response.body.include?("picsum.photos"), "на главной не должно быть picsum"
+    assert_not response.body.include?("MaxPowerCars")
+    assert_not response.body.include?("RHHCC")
+  end
+
+  test "live timing dot stays off without a fresh session" do
+    get root_url
+    assert_response :success
+    assert_no_match(/animate-pulse/, response.body)
+  end
+
+  test "menu opens news and videos separately" do
+    get root_url
+    assert_select "a[href=?]", news_path
+    assert_select "a[href=?]", videos_path
   end
 end

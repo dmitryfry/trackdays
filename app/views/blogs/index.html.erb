@@ -29,8 +29,9 @@
       <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col justify-between hover:border-slate-700 transition-all group">
         <div>
           <div class="h-48 bg-slate-950 overflow-hidden relative">
-            <% if article.cover_image_url.present? %>
-              <%= image_tag article.cover_image_url, class: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-300", alt: article.title %>
+            <% cover = display_image_url(article.image_src) %>
+            <% if cover.present? %>
+              <%= image_tag cover, class: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-300", alt: article.title %>
             <% else %>
               <div class="w-full h-full flex items-center justify-center bg-slate-800 text-slate-600">
                 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
