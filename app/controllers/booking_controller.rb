@@ -34,8 +34,11 @@ class BookingController < ApplicationController
     unless @booking.cancelable_by?(current_user)
       return redirect_to profile_path, alert: "Эту бронь нельзя отменить: она не ваша или сессия уже началась."
     end
-    @booking.update!(status: "cancelled")
-    redirect_to profile_path, notice: "Бронь на #{@booking.booking_date.strftime('%d.%m.%Y')} отменена."
+    if @booking.update(status: "cancelled")
+      redirect_to profile_path, notice: "Бронь на #{@booking.booking_date.strftime('%d.%m.%Y')} отменена."
+    else
+      redirect_to profile_path, alert: @booking.errors.full_messages.to_sentence
+    end
   end
 
   private

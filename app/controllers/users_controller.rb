@@ -63,7 +63,14 @@ class UsersController < ApplicationController
   end
 
   def profile_params
-    params.require(:user).permit(:name, :telegram_username, :bio, :avatar_url, :avatar)
+    permitted = params.require(:user).permit(:name, :telegram_username, :bio, :avatar_url, :avatar)
+    permitted.delete(:avatar) if blank_avatar?(permitted[:avatar])
+    permitted
+  end
+
+  def blank_avatar?(avatar)
+    return true if avatar.blank?
+    avatar.respond_to?(:original_filename) && avatar.original_filename.blank?
   end
 
   def password_params

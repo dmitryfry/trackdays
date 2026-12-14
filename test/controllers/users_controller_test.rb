@@ -120,6 +120,65 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_match event.title, response.body
   end
 
+  test "profile update ignores a blank avatar file" do
+    post login_url, params: { email: @second_user.email, password: "password123" }
+
+    patch profile_update_url, params: {
+      user: {
+        name: "Без нового файла",
+        telegram_username: "@nofile",
+        bio: "Сохранилось без аватара",
+        avatar: ""
+      }
+    }
+    assert_redirected_to profile_path
+    @second_user.reload
+    assert_equal "Без нового файла", @second_user.name
+    assert_equal "Сохранилось без аватара", @second_user.bio
+    assert_not @second_user.avatar.attached?
+  end
+
+  test "profile lists a listing tied only to the user's pilot" do
+    post login_url, params: { email: @second_user.email, password: "password123" }
+    pilot = Pilot.create!(name: "Пилот кабинета")
+    @second_user.update!(pilot: pilot)
+    category = MarketCategory.create!(name: "Кабинет", slug: "cabinet-#{SecureRandom.hex(4)}")
+    listing = MarketListing.create!(
+      market_category: category,
+      pilot: pilot,
+      deal_type: "sale",
+      title: "Лот только пилота",
+      description: "Объявление без user_id",
+      city: "Москва",
+      contact_name: "Пилот"
+    )
+
+    get profile_url
+    assert_response :success
+    assert_match "Лот только пилота", response.body
+    assert_select "form[action=?]", market_listing_status_path(listing)
+  end
+
+  test "cancelling a registration from the profile stays in the profile" do
+    post login_url, params: { email: @second_user.email, password: "password123" }
+    event = events(:one)
+    EventRegistration.create!(user: @second_user, event: event)
+
+    delete event_unregister_url(event), headers: { "HTTP_REFERER" => profile_url }
+    assert_redirected_to profile_url
+    assert_equal "cancelled", EventRegistration.find_by!(user: @second_user, event: event).status
+  end
+
+  test "password form renders the current password field" do
+    post login_url, params: { email: @second_user.email, password: "password123" }
+
+    get edit_profile_password_url
+    assert_response :success
+    assert_select "input[name=?]", "current_password"
+    assert_select "input[name=?]", "user[password]"
+    assert_select "input[name=?]", "user[password_confirmation]"
+  end
+
   test "password change requires current password" do
     post login_url, params: { email: @second_user.email, password: "password123" }
 

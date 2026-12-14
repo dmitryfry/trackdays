@@ -67,9 +67,12 @@ class MarketController < ApplicationController
   def update_status
     status = params[:status].to_s
     if MarketListing::STATUSES.include?(status)
-      @listing.update!(status: status)
-      label = { "sold" => "продано", "paused" => "снято", "active" => "возвращено в каталог" }[status]
-      redirect_back fallback_location: market_path, notice: "Объявление «#{@listing.title}» — #{label}."
+      if @listing.update(status: status)
+        label = { "sold" => "продано", "paused" => "снято", "active" => "возвращено в каталог" }[status]
+        redirect_back fallback_location: market_path, notice: "Объявление «#{@listing.title}» — #{label}."
+      else
+        redirect_back fallback_location: market_path, alert: @listing.errors.full_messages.to_sentence
+      end
     else
       redirect_to market_path, alert: "Неизвестный статус."
     end

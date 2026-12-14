@@ -56,6 +56,13 @@ class User < ApplicationRecord
     update!(reset_digest: nil, reset_sent_at: nil)
   end
 
+  # Объявления кабинета: прямая связь user и лоты, привязанные к пилоту пользователя.
+  def owned_market_listings
+    relation = MarketListing.where(user_id: id)
+    relation = relation.or(MarketListing.where(pilot_id: pilot_id)) if pilot_id.present?
+    relation.order(created_at: :desc)
+  end
+
   def avatar_src
     if avatar.attached?
       Rails.application.routes.url_helpers.rails_blob_path(avatar, only_path: true)

@@ -16,11 +16,12 @@ class EventRegistrationsController < ApplicationController
 
   def destroy
     registration = EventRegistration.find_by(user: current_user, event: @event, status: "active")
-    if registration
-      registration.update!(status: "cancelled")
-      redirect_to calendar_path, notice: "Запись на «#{@event.title}» отменена."
+    if registration&.update(status: "cancelled")
+      redirect_back fallback_location: calendar_path, notice: "Запись на «#{@event.title}» отменена."
+    elsif registration
+      redirect_back fallback_location: calendar_path, alert: registration.errors.full_messages.to_sentence
     else
-      redirect_to calendar_path, alert: "Активной записи на это событие нет."
+      redirect_back fallback_location: calendar_path, alert: "Активной записи на это событие нет."
     end
   end
 
