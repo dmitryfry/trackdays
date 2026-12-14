@@ -79,10 +79,11 @@ class ResultsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "p", text: /Пилот: MyString/
 
-    # устаревший/пустой session_id даёт честное пустое состояние
+    # чужая сессия не обнуляет круги выбранного пилота
     get results_url, params: { pilot_id: @pilot.id, session_id: @empty_session.id }
     assert_response :success
-    assert_select "p", text: /Для выбранного пилота и сессии кругов не зафиксировано/
+    assert_select "p", text: /Тестовая сессия тайминга/
+    assert_select "td", text: /1:40.500/
   end
 
   test "shows honest empty state when no pilot has laps" do
@@ -98,6 +99,50 @@ class ResultsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "span", text: "★", count: 1 # лучший валидный круг 100.5
     assert_select "td.text-yellow-400", count: 3 # по одному лучшему сектору
+  end
+
+  test "changing pilot drops the previous session and shows that pilot laps" do
+    earlier = TimingSession.create!(
+      track: @track, name: "Ранняя сессия", session_type: "track_day",
+      started_at: 2.days.ago, status: "finished"
+    )
+    later = TimingSession.create!(
+      track: @track, name: "Поздняя сессия", session_type: "track_day",
+      started_at: 1.hour.ago, status: "finished"
+    )
+    other = Pilot.create!(name: "Второй Пилот", car: "BMW", pilot_class: "Time Attack")
+    LapResult.create!(pilot: other, timing_session: earlier, lap_number: 2, session: 1, lap_time: 110.0, is_valid: true)
+    LapResult.create!(pilot: other, timing_session: later, lap_number: 1, session: 1, lap_time: 90.0, is_valid: true)
+
+    get results_url, params: { pilot_id: other.id, session_id: @session.id }
+    assert_response :success
+    assert_select "p", text: /Второй Пилот/
+    assert_select "p", text: /Поздняя сессия/
+    assert_select "td", text: /1:30.000/
+    assert_select "p", text: /Тестовая сессия тайминга/, count: 0
+  end
+
+  test "all sessions are ordered by session time then lap number" do
+    earlier = TimingSession.create!(
+      track: @track, name: "Утренняя", session_type: "track_day",
+      started_at: 3.days.ago, status: "finished"
+    )
+    LapResult.create!(pilot: @pilot, timing_session: earlier, lap_number: 1, session: 1, lap_time: 120.0, is_valid: true)
+
+    get results_url, params: { pilot_id: @pilot.id, session_id: "" }
+    assert_response :success
+    times = css_select("tbody tr").map { |row| row.css("td")[1].text }
+    assert times.index { |text| text.include?("2:00.000") } < times.index { |text| text.include?("1:40.500") }
+  end
+
+  test "laps without times do not break the page" do
+    @valid_lap.update!(lap_time: nil)
+    @slow_valid_lap.update!(lap_time: nil)
+    @invalid_lap.update!(lap_time: nil)
+
+    get results_url, params: { pilot_id: @pilot.id, session_id: @session.id }
+    assert_response :success
+    assert_select "p", text: /график не построен/
   end
 
   test "best lap ignores invalid laps" do
