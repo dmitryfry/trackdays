@@ -161,6 +161,27 @@ class AdminControllerTest < ActionDispatch::IntegrationTest
     assert_equal ["waiting@example.com"], mail.to
   end
 
+  test "admin cancels a confirmed booking" do
+    slot = SimulatorSlot.create!(name: "Риг подтверждённой отмены", specs: "DD2", hourly_rate_rub: 1500)
+    booking = SimBooking.create!(
+      simulator_slot: slot,
+      customer_name: "Подтверждённый Клиент",
+      customer_phone: "+79990001122",
+      booking_date: Date.tomorrow + 2,
+      time_slot: "14:00 - 16:00",
+      duration_hours: 2,
+      status: "confirmed"
+    )
+    login_as(@admin)
+
+    get admin_url
+    assert_select "form[action=?]", admin_booking_cancel_path(booking)
+
+    patch admin_booking_cancel_url(booking), params: {}
+    assert_redirected_to admin_path
+    assert booking.reload.cancelled?
+  end
+
   test "admin cancels booking" do
     slot = SimulatorSlot.create!(name: "Риг отмены", specs: "DD2", hourly_rate_rub: 1500)
     booking = SimBooking.create!(

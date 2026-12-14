@@ -31,6 +31,18 @@ class SimBookingTest < ActiveSupport::TestCase
     assert_not clash.valid?
   end
 
+  test "occupancy window follows the validated interval" do
+    booking = SimBooking.create!(@base.merge(time_slot: "12:00 - 14:00", duration_hours: 2))
+    assert booking.covers_window?("12:00 - 14:00")
+    assert_not booking.covers_window?("14:00 - 16:00")
+    assert_equal "12:00–14:00", booking.occupied_interval_label
+
+    long = SimBooking.create!(@base.merge(time_slot: "16:00 - 18:00", duration_hours: 3))
+    assert long.covers_window?("16:00 - 18:00")
+    assert long.covers_window?("18:00 - 20:00")
+    assert_not long.covers_window?("20:00 - 22:00")
+  end
+
   test "adjacent non-overlapping bookings are allowed" do
     SimBooking.create!(@base.merge(time_slot: "12:00 - 14:00", duration_hours: 2))
     # 12:00+2ч = 14:00 — вторая бронь начинается ровно на окончание первой

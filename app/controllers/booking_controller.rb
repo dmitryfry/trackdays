@@ -2,17 +2,20 @@ class BookingController < ApplicationController
   def index
     @slots = SimulatorSlot.active
     @booking = SimBooking.new
-    @date = params[:date].present? ? Date.parse(params[:date]) : Date.tomorrow
-    @date = Date.tomorrow if @date < Date.current
+    @date = resolved_booking_date(params[:date])
     @active_bookings = SimBooking.active.where(booking_date: @date).includes(:simulator_slot)
   end
 
   def create
+    unless logged_in?
+      return redirect_to login_path(return_to: booking_path), alert: "Бронь доступна после входа. Гостевой профиль не создаётся."
+    end
+
     @booking = SimBooking.new(booking_params)
-    @booking.user = current_user if logged_in?
+    @booking.user = current_user
     if @booking.save
       BookingMailer.confirmation(@booking).deliver_later if @booking.customer_email.present?
-      redirect_to booking_path, notice: "Заявка на бронирование принята! Мы подтвердим её в клубе — следите за статусом в профиле."
+      redirect_to booking_path, notice: "Заявка на бронирование принята. Статус появится в профиле. Оплата на стойке клуба."
     else
       reload_index_for_error
       render :index, status: :unprocessable_entity
@@ -29,6 +32,14 @@ class BookingController < ApplicationController
   end
 
   private
+
+  def resolved_booking_date(value)
+    date = value.present? ? Date.iso8601(value.to_s) : Date.tomorrow
+    date < Date.current ? Date.tomorrow : date
+  rescue ArgumentError, TypeError
+    @date_notice = "Дата не распознана. Показан ближайший день."
+    Date.tomorrow
+  end
 
   def reload_index_for_error
     @slots = SimulatorSlot.active

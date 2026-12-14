@@ -47,6 +47,34 @@ class SimBooking < ApplicationRecord
     status == "cancelled"
   end
 
+  # Тот же полуинтервал [start, end), что и в проверке пересечений.
+  def covers_window?(label)
+    window = self.class.window_bounds(booking_date, label)
+    return false if window.nil? || start_time.nil? || end_time.nil?
+
+    window_start, window_end = window
+    start_time < window_end && window_start < end_time
+  end
+
+  def occupied_interval_label
+    return nil if start_time.nil? || end_time.nil?
+
+    "#{start_time.strftime('%H:%M')}–#{end_time.strftime('%H:%M')}"
+  end
+
+  def self.window_bounds(date, label)
+    return nil if date.blank?
+
+    parts = label.to_s.scan(/(\d{1,2}):(\d{2})/)
+    return nil unless parts.size == 2
+
+    start_at = Time.zone.parse("#{date} #{format('%02d:%02d', parts[0][0].to_i, parts[0][1].to_i)}")
+    end_at = Time.zone.parse("#{date} #{format('%02d:%02d', parts[1][0].to_i, parts[1][1].to_i)}")
+    return nil if start_at.nil? || end_at.nil? || end_at <= start_at
+
+    [start_at, end_at]
+  end
+
   def belongs_to_user?(user)
     user_id == user.id
   end
