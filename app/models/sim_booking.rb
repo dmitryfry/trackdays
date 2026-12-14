@@ -9,8 +9,8 @@ class SimBooking < ApplicationRecord
   validates :customer_name, :customer_phone, :booking_date, :time_slot, presence: true
   validates :status, inclusion: { in: STATUSES }
   validates :time_slot, inclusion: { in: TIME_SLOTS, message: "недопустимый интервал" }, allow_nil: true
-  validate :booking_date_not_in_past
-  validate :no_overlapping_booking
+  validate :booking_date_not_in_past, on: :create
+  validate :no_overlapping_booking, unless: :cancelled?
 
   before_validation :compute_total_price
 

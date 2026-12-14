@@ -57,6 +57,15 @@ class SimBookingTest < ActiveSupport::TestCase
     assert booking.valid?
   end
 
+  test "cancelling an overlapping booking is allowed" do
+    SimBooking.create!(@base.merge(time_slot: "12:00 - 14:00", duration_hours: 4))
+    clash = SimBooking.create!(@base.merge(time_slot: "16:00 - 18:00", duration_hours: 2))
+    clash.update_columns(time_slot: "12:00 - 14:00", duration_hours: 2)
+
+    assert clash.update(status: "cancelled")
+    assert clash.cancelled?
+  end
+
   test "cancelled booking does not block the slot" do
     SimBooking.create!(@base.merge(time_slot: "12:00 - 14:00", duration_hours: 2, status: "cancelled"))
     booking = SimBooking.new(@base.merge(time_slot: "12:00 - 14:00", duration_hours: 2))

@@ -3,6 +3,8 @@ class Event < ApplicationRecord
   has_many :lap_results, dependent: :destroy
   has_many :event_registrations, dependent: :destroy
   has_many :registered_users, through: :event_registrations, source: :user
+  has_many :timing_sessions, dependent: :nullify
+  has_many :logbook_entries, dependent: :nullify
 
   KINDS = %w[track_day sport other].freeze
   STATUSES = %w[scheduled cancelled completed].freeze

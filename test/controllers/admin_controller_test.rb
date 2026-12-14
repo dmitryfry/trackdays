@@ -42,6 +42,14 @@ class AdminControllerTest < ActionDispatch::IntegrationTest
     get root_url
     assert_response :success
     assert_select "a[href=?]", admin_path, count: 0
+    assert_select "#mobile-menu a[href=?]", admin_path, count: 0
+  end
+
+  test "admin link is present in the mobile menu" do
+    login_as(@admin)
+    get root_url
+    assert_response :success
+    assert_select "#mobile-menu a[href=?]", admin_path, text: /Админ-панель/
   end
 
   test "admin creates manual event" do
@@ -93,6 +101,26 @@ class AdminControllerTest < ActionDispatch::IntegrationTest
       delete admin_event_destroy_url(event)
     end
     assert_redirected_to admin_path
+  end
+
+  test "admin deletes event linked to a timing session and a logbook entry" do
+    event = Event.create!(track: @track, title: "Связанное событие", date: Date.tomorrow + 4, kind: "track_day", status: "scheduled")
+    timing = TimingSession.create!(
+      track: @track, event: event, name: "Сессия связанного события",
+      session_type: "track_day", started_at: Time.current, status: "finished"
+    )
+    car = GarageCar.create!(make: "Mazda", model: "MX-5")
+    entry = LogbookEntry.create!(garage_car: car, event: event, title: "Запись о связанном событии")
+    login_as(@admin)
+
+    assert_difference("Event.count", -1) do
+      delete admin_event_destroy_url(event)
+    end
+    assert_redirected_to admin_path
+    assert_nil timing.reload.event_id
+    assert_nil entry.reload.event_id
+    assert TimingSession.exists?(timing.id)
+    assert LogbookEntry.exists?(entry.id)
   end
 
   test "admin changes user role" do
@@ -186,6 +214,43 @@ class AdminControllerTest < ActionDispatch::IntegrationTest
     assert booking.reload.cancelled?
   end
 
+  test "admin confirms a past booking" do
+    slot = SimulatorSlot.create!(name: "Риг прошлого подтверждения", specs: "DD2", hourly_rate_rub: 1500)
+    booking = SimBooking.create!(
+      simulator_slot: slot,
+      customer_name: "Прошедший Клиент",
+      customer_phone: "+79990001122",
+      booking_date: Date.tomorrow,
+      time_slot: "12:00 - 14:00",
+      duration_hours: 2
+    )
+    booking.update_column(:booking_date, Date.yesterday)
+    login_as(@admin)
+
+    patch admin_booking_confirm_url(booking), params: {}
+    assert_redirected_to admin_path
+    assert booking.reload.confirmed?
+  end
+
+  test "admin cancels a past booking" do
+    slot = SimulatorSlot.create!(name: "Риг прошлой отмены", specs: "DD2", hourly_rate_rub: 1500)
+    booking = SimBooking.create!(
+      simulator_slot: slot,
+      customer_name: "Прошедшая Отмена",
+      customer_phone: "+79990001122",
+      booking_date: Date.tomorrow,
+      time_slot: "14:00 - 16:00",
+      duration_hours: 2,
+      status: "confirmed"
+    )
+    booking.update_column(:booking_date, Date.yesterday)
+    login_as(@admin)
+
+    patch admin_booking_cancel_url(booking), params: {}
+    assert_redirected_to admin_path
+    assert booking.reload.cancelled?
+  end
+
   test "admin cancels booking" do
     slot = SimulatorSlot.create!(name: "Риг отмены", specs: "DD2", hourly_rate_rub: 1500)
     booking = SimBooking.create!(
@@ -241,6 +306,22 @@ class AdminControllerTest < ActionDispatch::IntegrationTest
 
     session.reload
     assert_equal 2, session.lap_results.count
+  end
+
+  test "admin video form posts to the media videos route" do
+    login_as(@admin)
+    get new_admin_video_url
+    assert_response :success
+    assert_select "form[action=?]", admin_media_videos_path
+    assert_select "h1", text: /Добавить видео/
+  end
+
+  test "admin news form posts to the media news route" do
+    login_as(@admin)
+    get new_admin_news_url
+    assert_response :success
+    assert_select "form[action=?]", admin_media_news_path
+    assert_select "h1", text: /Добавить новость/
   end
 
   test "admin adds and removes media video" do

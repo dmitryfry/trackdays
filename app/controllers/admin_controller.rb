@@ -48,8 +48,13 @@ class AdminController < ApplicationController
 
   def destroy_event
     title = @event.title
-    @event.destroy
-    redirect_to admin_path, notice: "Событие «#{title}» удалено."
+    if @event.destroy
+      redirect_to admin_path, notice: "Событие «#{title}» удалено."
+    else
+      redirect_to admin_path, alert: @event.errors.full_messages.presence&.to_sentence || "Не удалось удалить событие «#{title}»."
+    end
+  rescue ActiveRecord::InvalidForeignKey
+    redirect_to admin_path, alert: "Не удалось удалить событие «#{title}»: на него ссылаются другие записи."
   end
 
   def update_user_role
@@ -83,16 +88,22 @@ class AdminController < ApplicationController
     if @booking.cancelled?
       return redirect_to admin_path, alert: "Отменённую бронь подтверждать нельзя."
     end
-    @booking.update!(status: "confirmed")
-    BookingMailer.confirmed(@booking).deliver_later if @booking.customer_email.present? && ApplicationMailer.delivery_configured?
-    redirect_to admin_path, notice: "Бронь #{@booking.customer_name} подтверждена."
+    if @booking.update(status: "confirmed")
+      BookingMailer.confirmed(@booking).deliver_later if @booking.customer_email.present? && ApplicationMailer.delivery_configured?
+      redirect_to admin_path, notice: "Бронь #{@booking.customer_name} подтверждена."
+    else
+      redirect_to admin_path, alert: @booking.errors.full_messages.to_sentence
+    end
   end
 
   def cancel_booking
     @booking = SimBooking.find(params[:id])
-    @booking.update!(status: "cancelled")
-    BookingMailer.cancellation(@booking).deliver_later if @booking.customer_email.present? && ApplicationMailer.delivery_configured?
-    redirect_to admin_path, notice: "Бронь #{@booking.customer_name} отменена."
+    if @booking.update(status: "cancelled")
+      BookingMailer.cancellation(@booking).deliver_later if @booking.customer_email.present? && ApplicationMailer.delivery_configured?
+      redirect_to admin_path, notice: "Бронь #{@booking.customer_name} отменена."
+    else
+      redirect_to admin_path, alert: @booking.errors.full_messages.to_sentence
+    end
   end
 
   # Медиа: добавление видео и новостных статей
