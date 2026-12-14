@@ -11,12 +11,12 @@ class SearchController < ApplicationController
 
     # 1. Tracks
     Track.where("name ILIKE ? OR location ILIKE ?", wildcard, wildcard).limit(5).each do |t|
-      results << { type: "Автодром", title: t.name, subtitle: t.location, url: tracks_path }
+      results << { type: "Автодром", title: t.name, subtitle: t.location, url: tracks_path(anchor: "track-#{t.id}") }
     end
 
     # 2. Events / Track days
     Event.where("title ILIKE ? OR organizer ILIKE ?", wildcard, wildcard).limit(5).each do |e|
-      results << { type: "Трек-день / Событие", title: e.title, subtitle: "#{e.date} • #{e.organizer}", url: calendar_path }
+      results << { type: "Трек-день / Событие", title: e.title, subtitle: "#{e.date} • #{e.organizer}", url: calendar_path(anchor: "event-#{e.id}") }
     end
 
     # 3. Championships
