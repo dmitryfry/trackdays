@@ -48,6 +48,13 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", videos_path
   end
 
+  test "destructive confirms run without Turbo loaded" do
+    get root_url
+    assert_response :success
+    assert_match "getAttribute('data-turbo-confirm')", response.body
+    assert_match "window.confirm(message)", response.body
+  end
+
   test "header menus open from the button, not only on hover" do
     get root_url
     assert_response :success

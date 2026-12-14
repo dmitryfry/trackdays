@@ -582,6 +582,15 @@
           drop.addEventListener('focusin', syncExpanded);
           drop.addEventListener('focusout', function() { setTimeout(syncExpanded, 0); });
         });
+
+        // Turbo не подключён, а data-turbo-confirm висит на кнопке button_to.
+        document.addEventListener('submit', function(event) {
+          var submitter = event.submitter;
+          if (!submitter) return;
+          var message = submitter.getAttribute('data-turbo-confirm');
+          if (!message) return;
+          if (!window.confirm(message)) event.preventDefault();
+        });
       });
     </script>
   </body>
