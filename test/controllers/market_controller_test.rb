@@ -329,4 +329,15 @@ class MarketImageUploadTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_nil MarketListing.find_by(title: "Лот с битым файлом")
   end
+
+  test "publishing form explains a missing category catalog" do
+    MarketListing.delete_all
+    MarketCategory.delete_all
+    user = User.create!(name: "Продавец без категорий", email: "seller-empty-cat@example.com", password: "password123", role: "seller")
+    post login_url, params: { email: user.email, password: "password123" }
+    get new_market_listing_path
+    assert_response :success
+    assert_match "Категории каталога ещё не заведены", response.body
+    assert_select "input[type=submit][value=?]", "Опубликовать объявление", count: 0
+  end
 end
