@@ -30,6 +30,9 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     mail = ActionMailer::Base.deliveries.find { |m| m.subject.include?("Добро пожаловать в TrackDays") }
     assert_not_nil mail, "письмо приветствия должно отправляться"
     assert_equal ["register-test@example.com"], mail.to
+    user = User.find_by!(email: "register-test@example.com")
+    assert user.pilot_id.present?
+    assert_equal "Регистрируемый Пилот", user.pilot.name
   end
 
   test "registration ignores role parameter" do

@@ -21,8 +21,14 @@ class GarageCar < ApplicationRecord
     pilot&.best_lap
   end
 
+  def manageable_by?(user)
+    return false unless user
+    return true if user.role == "admin"
+    user.pilot_id.present? && pilot_id == user.pilot_id
+  end
+
   def latest_gps_dyno
-    pilot&.gps_dyno_runs&.order(run_date: :desc)&.first
+    GpsDynoRun.where(garage_car_id: id).order(run_date: :desc, id: :desc).first
   end
 
   private

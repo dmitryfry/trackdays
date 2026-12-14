@@ -8,6 +8,7 @@ class UsersController < ApplicationController
   def create
     @user = User.new(registration_params)
     if @user.save
+      @user.ensure_pilot!
       UserMailer.welcome(@user).deliver_later
       session[:user_id] = @user.id
       redirect_to profile_path, notice: "Регистрация прошла успешно! Добро пожаловать в сообщество."
